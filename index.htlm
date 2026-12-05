@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cargas Eléctricas, Electrización y Ley de Coulomb · Simulador Interactivo</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --canvas-bg: #ffffff;
+      --grid-color: #e2e8f0;
+      --divider: #334155;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --border: #475569;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --primary-soft: #1e3a8a;
+      --accent: #2dd4bf;
+      --danger: #f87171;
+      --danger-soft: #450a0a;
+      --success: #4ade80;
+      --success-soft: #052e16;
+      --warning: #fbbf24;
+      --warning-soft: #451a03;
+      --canvas-bg: #0b1120;
+      --grid-color: #1e293b;
+      --divider: #94a3b8;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Notación vectorial compatible con navegadores móviles */
+    .vec {
+      position: relative;
+      display: inline-block;
+      font-style: italic;
+      font-weight: 600;
+      padding-top: 0.25em;
+      margin: 0 0.08em;
+    }
+    .vec::before {
+      content: "→";
+      position: absolute;
+      top: -0.35em;
+      left: 50%;
+      transform: translateX(-50%);
+      font-style: normal;
+      font-size: 0.78em;
+      line-height: 1;
+    }
+
+    /* Encabezado institucional */
+    header {
+      background-color: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 0.9rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .title-block h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+    }
+
+    .meta-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface-2);
+      color: var(--text);
+      padding: 0.5rem 0.9rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--primary);
+      background-color: var(--primary-soft);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    [data-theme="dark"] button.btn-primary {
+      color: #0f172a;
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    button.mode-btn.active-mode {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    [data-theme="dark"] button.mode-btn.active-mode {
+      color: #0f172a;
+    }
+
+    /* Navegación por pestañas */
+    .tabs-bar {
+      max-width: 1280px;
+      margin: 1rem auto 0;
+      padding: 0 1rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .tab-btn {
+      border-bottom: none;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      background-color: var(--surface);
+      color: var(--text-muted);
+      padding: 0.65rem 1.1rem;
+      position: relative;
+      bottom: -2px;
+    }
+
+    .tab-btn.active {
+      background-color: var(--bg);
+      color: var(--primary);
+      border-color: var(--border);
+      border-bottom: 2px solid var(--bg);
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Aviso epistemológico */
+    .epistemic-banner {
+      background-color: var(--warning-soft);
+      border: 1.5px solid var(--warning);
+      border-left: 6px solid var(--warning);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.92rem;
+    }
+
+    /* Layout panorámico en escritorio / columna única en móvil */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    @media (min-width: 768px) {
+      .sim-layout {
+        grid-template-columns: 1.25fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2, .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 0.65rem;
+      color: var(--primary);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      background-color: var(--canvas-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+    }
+
+    .canvas-caption {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    /* Controles */
+    .control-group {
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px dashed var(--border);
+    }
+    .control-group:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .val-badge {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 32px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.45rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      margin-top: 0.4rem;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .mechanism-desc {
+      background-color: var(--primary-soft);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.88rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Cuadros de lectura SI externos */
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+
+    .readout-box {
+      background-color: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+    }
+
+    .readout-title {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .readout-value {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 0.15rem;
+    }
+
+    /* Andamiaje Cuaderno vs Calculadora */
+    .scaffold-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-top: 0.9rem;
+    }
+
+    @media (min-width: 768px) {
+      .scaffold-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .scaffold-box {
+      background-color: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    .scaffold-box h4 {
+      color: var(--accent);
+      margin-bottom: 0.45rem;
+      font-size: 0.95rem;
+    }
+
+    .calc-keys {
+      display: inline-block;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.25rem 0.5rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.83rem;
+      margin-top: 0.35rem;
+      word-break: break-word;
+    }
+
+    /* Tarjetas conceptuales de propiedades */
+    .props-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .prop-card {
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    .prop-card h4 {
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    /* Bloques pedagógicos: Indagación y Práctica */
+    .pedagogy-section {
+      margin-top: 1.75rem;
+    }
+
+    .section-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background-color: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 0.8rem 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-header-bar h2 {
+      font-size: 1.12rem;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .score-pill {
+      background-color: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+    }
+
+    [data-theme="dark"] .score-pill {
+      color: #0f172a;
+    }
+
+    .question-card {
+      background-color: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+    }
+
+    .question-text {
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      font-size: 0.98rem;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .option-btn {
+      justify-content: flex-start;
+      text-align: left;
+      background-color: var(--bg);
+      font-weight: 500;
+      padding: 0.65rem 0.9rem;
+      line-height: 1.4;
+    }
+
+    .option-btn.correct {
+      background-color: var(--success-soft);
+      border-color: var(--success);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .option-btn.incorrect {
+      background-color: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--text);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.95;
+    }
+
+    .feedback-box {
+      margin-top: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background-color: var(--success-soft);
+      border: 1.5px solid var(--success);
+    }
+
+    .feedback-box.err {
+      background-color: var(--danger-soft);
+      border: 1.5px solid var(--danger);
+    }
+
+    /* Separador horizontal grueso obligatorio de 4px */
+    hr.q-divider {
+      border: none;
+      height: 4px;
+      background-color: var(--divider);
+      margin: 1.15rem 0;
+      border-radius: 2px;
+    }
+
+    /* Modal Guía Docente */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      padding: 1rem;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      max-width: 780px;
+      width: 100%;
+      padding: 1.4rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-dialog h3 {
+      color: var(--primary);
+      margin-top: 0.9rem;
+      margin-bottom: 0.35rem;
+      font-size: 1.02rem;
+    }
+
+    .modal-dialog ul {
+      padding-left: 1.25rem;
+      margin-bottom: 0.6rem;
+      font-size: 0.92rem;
+    }
+    .modal-dialog li {
+      margin-bottom: 0.35rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="title-block">
+      <h1>Cargas Eléctricas, Electrización y Ley de Coulomb</h1>
+      <div class="meta-subtitle">Física · Educación Media Superior (2.º y 3.º EMS) · Liceo IPOLL · Prof. Ernesto Medeiros</div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btn-teacher-guide" aria-label="Abrir Guía docente">📘 Guía docente</button>
+      <button type="button" id="btn-theme-toggle" aria-label="Cambiar tema visual">🌙 Modo oscuro</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-bar" role="tablist">
+  <button type="button" class="tab-btn active" data-tab="tab1" role="tab" aria-selected="true">1. Naturaleza, Propiedades y Electrización</button>
+  <button type="button" class="tab-btn" data-tab="tab2" role="tab" aria-selected="false">2. Ley de Coulomb y Vectores</button>
+  <button type="button" class="tab-btn" data-tab="tab3" role="tab" aria-selected="false">3. Practicar (Transferencia)</button>
+</nav>
+
+<main>
+  <!-- ==================== PESTAÑA 1 ==================== -->
+  <section id="tab1" class="tab-panel active">
+    <div class="epistemic-banner">
+      <strong>Principio de partida y alcance del modelo:</strong> En la naturaleza, la materia ordinaria es <strong>eléctricamente neutra</strong> (cada cuerpo contiene igual cantidad de protones y electrones, por lo que su carga neta inicial es nula: <em>q</em> = 0). La carga eléctrica como propiedad intrínseca de la materia <em>solo se manifiesta macroscópicamente</em> cuando un <strong>procedimiento físico</strong> (fricción, contacto o inducción/polarización) rompe ese equilibrio local. Se considera un sistema aislado de dos cuerpos sobre soportes aislantes ideales, despreciando pérdidas hacia el aire húmedo y efectos gravitatorios.
+    </div>
+
+    <div class="props-grid">
+      <div class="prop-card">
+        <h4>Propiedad intrínseca y neutralidad</h4>
+        <p>Toda materia posee partículas con carga elemental (protones positivos y electrones negativos). Un cuerpo en estado natural tiene <strong>carga neta nula</strong>; electrizarlo no es &ldquo;crear&rdquo; carga, sino desequilibrar o redistribuir las cargas ya existentes.</p>
+      </div>
+      <div class="prop-card">
+        <h4>1. Conservación de la carga</h4>
+        <p>En todo sistema aislado, la carga eléctrica total permanece invariable antes, durante y después de cualquier procedimiento de electrización: <em>q</em><sub>total</sub> = <em>q</em><sub>A</sub> + <em>q</em><sub>B</sub> = constante.</p>
+      </div>
+      <div class="prop-card">
+        <h4>2. Cuantización de la carga</h4>
+        <p>La transferencia ocurre mediante un número entero <em>N</em> de electrones de carga elemental <em>e</em> = 1,60 &times; 10<sup>&minus;19</sup> Coulomb: <em>q</em> = &plusmn;<em>N</em> &middot; <em>e</em>.</p>
+      </div>
+      <div class="prop-card">
+        <h4>3. Métodos de manifestación</h4>
+        <p><strong>Fricción:</strong> transferencia de electrones por trabajo mecánico.<br><strong>Contacto:</strong> reparto de exceso de carga entre conductores.<br><strong>Inducción-polarización:</strong> reordenamiento espacial de cargas ante un cuerpo electrizado cercano.</p>
+      </div>
+    </div>
+
+    <div class="sim-layout">
+      <div class="card">
+        <h2>Laboratorio de Procedimientos de Electrización</h2>
+        <div class="canvas-wrapper">
+          <canvas id="canvasTab1" width="640" height="400"></canvas>
+        </div>
+        <p class="canvas-caption" id="canvas1-caption">
+          Estado inicial natural: ambos cuerpos son eléctricamente neutros (igual número de cargas + y &minus;). Selecciona un procedimiento físico para hacer visible la interacción eléctrica.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>1. Selecciona el método de electrización</h3>
+        <div class="control-group">
+          <div class="btn-row">
+            <button type="button" class="mode-btn active-mode" data-proc="friccion">1. Fricción (Frotamiento)</button>
+            <button type="button" class="mode-btn" data-proc="contacto">2. Contacto directo</button>
+            <button type="button" class="mode-btn" data-proc="induccion">3. Inducción y Polarización</button>
+          </div>
+          <div class="mechanism-desc" id="proc-explanation">
+            <strong>Fricción:</strong> Al frotar dos materiales inicialmente neutros (ej. paño A y varilla B), la energía mecánica arranca electrones de uno hacia el otro. Ambos adquieren cargas netas de igual módulo y signos opuestos (<em>q</em><sub>total</sub> = 0).
+          </div>
+        </div>
+
+        <!-- Controles dinámicos según el procedimiento elegido -->
+        <div class="control-group" id="controls-friccion">
+          <div class="control-label">
+            <span>Acción física de frotamiento entre A y B</span>
+            <span class="val-badge" id="lbl-fric-count">0 electrones transferidos</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btn-rub-ab">Frotar: transferir 1 e<sup>&minus;</sup> de A &rarr; B</button>
+            <button type="button" id="btn-rub-ba">Frotar: transferir 1 e<sup>&minus;</sup> de B &rarr; A</button>
+            <button type="button" id="btn-reset-neutro-1">Restaurar neutralidad (<em>q</em> = 0)</button>
+          </div>
+          <p style="font-size:0.83rem; color:var(--text-muted); margin-top:0.45rem;">
+            También puedes arrastrar el Cuerpo A sobre el Cuerpo B dentro del lienzo para frotarlos directamente.
+          </p>
+        </div>
+
+        <div class="control-group" id="controls-contacto" style="display:none;">
+          <div class="control-label">
+            <span>Electrización por contacto entre conductores idénticos</span>
+          </div>
+          <p style="font-size:0.86rem; margin-bottom:0.45rem;">
+            Parte de un sistema donde el Cuerpo A ya fue electrizado previamente (por fricción) y el Cuerpo B está inicialmente <strong>neutro</strong>.
+          </p>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btn-prep-contact">Preparar A electrizado (&minus;6 e<sup>&minus;</sup>) y B neutro (0)</button>
+            <button type="button" id="btn-do-contact">Poner A y B en contacto</button>
+            <button type="button" id="btn-sep-contact">Separar cuerpos</button>
+          </div>
+        </div>
+
+        <div class="control-group" id="controls-induccion" style="display:none;">
+          <div class="control-label">
+            <span>Polarización e Inducción electrostática (sin contacto)</span>
+          </div>
+          <p style="font-size:0.86rem; margin-bottom:0.45rem;">
+            Acerca el inductor A (electrizado) al conductor B (inicialmente <strong>neutro</strong>) sin tocarlo. Observa cómo se polarizan las cargas internas de B y qué ocurre si conectas B a tierra.
+          </p>
+          <div class="control-label">
+            <span>Separación entre inductor A y conductor B</span>
+            <span class="val-badge" id="lbl-ind-dist">Lejos (sin influencia)</span>
+          </div>
+          <input type="range" id="slider-ind-dist" min="0" max="100" step="5" value="0" />
+          <div class="btn-row">
+            <button type="button" id="btn-toggle-ind-sign">Cambiar signo del inductor A (&minus; / +)</button>
+            <button type="button" class="btn-primary" id="btn-ground-b">Conectar B a tierra (descarga electrones)</button>
+            <button type="button" id="btn-reset-ind">Reiniciar inducción</button>
+          </div>
+        </div>
+
+        <div class="readout-grid">
+          <div class="readout-box">
+            <div class="readout-title">Carga neta Cuerpo A (<em>q</em><sub>A</sub>)</div>
+            <div class="readout-value" id="read-qa">0,00 Coulomb (Neutro)</div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-title">Carga neta Cuerpo B (<em>q</em><sub>B</sub>)</div>
+            <div class="readout-value" id="read-qb">0,00 Coulomb (Neutro)</div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-title">Carga neta total (<em>q</em><sub>A</sub> + <em>q</em><sub>B</sub>)</div>
+            <div class="readout-value" id="read-qtot">0,00 Coulomb (Conservada)</div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-title">Manifestación macroscópica</div>
+            <div class="readout-value" id="read-inter1">Nula (equilibrio de cargas)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Indagación Guiada Pestaña 1 -->
+    <div class="pedagogy-section">
+      <div class="section-header-bar">
+        <h2>Actividad de Indagación Guiada · Pestaña 1</h2>
+        <div class="score-pill" id="score-tab1">Puntaje: 0,0 / 10</div>
+      </div>
+      <div id="quiz-container-tab1"></div>
+    </div>
+  </section>
+
+  <!-- ==================== PESTAÑA 2 ==================== -->
+  <section id="tab2" class="tab-panel">
+    <div class="epistemic-banner">
+      <strong>Alcance del modelo de Coulomb:</strong> Una vez que dos cuerpos puntuales han adquirido cargas netas <em>q</em><sub>1</sub> y <em>q</em><sub>2</sub> mediante un proceso de electrización, cuantificamos su interacción mutua en reposo y en el vacío (<em>k</em> = 8,99 &times; 10<sup>9</sup> Newton&middot;metro<sup>2</sup>/Coulomb<sup>2</sup>). Se omiten efectos magnéticos, relativistas y de polarización del medio. Los vectores dibujados cumplen la Tercera Ley de Newton (<span class="vec">F</span><sub>12</sub> = &minus;<span class="vec">F</span><sub>21</sub>).
+    </div>
+
+    <div class="sim-layout">
+      <div class="card">
+        <h2>Interacción Electrostática y Gráfica <em>F</em>(<em>r</em>)</h2>
+        <div class="canvas-wrapper">
+          <canvas id="canvasTab2" width="640" height="330"></canvas>
+        </div>
+        <p class="canvas-caption">
+          Arrastra las cargas <em>q</em><sub>1</sub> o <em>q</em><sub>2</sub> directamente sobre el lienzo o ajusta los controles. En el dibujo solo se indican símbolos (<span class="vec">F</span><sub>12</sub>, <span class="vec">F</span><sub>21</sub>, <em>r</em>); las magnitudes se muestran en el panel numérico.
+        </p>
+
+        <h3 style="margin-top: 1rem;">Comportamiento gráfico: Módulo de la Fuerza vs. Distancia</h3>
+        <div class="canvas-wrapper">
+          <canvas id="canvasGraph2" width="640" height="220"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Parámetros del Sistema Electrizado</h3>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Carga neta <em>q</em><sub>1</sub></span>
+            <span class="val-badge" id="lbl-q1">+4,0 microCoulomb</span>
+          </div>
+          <input type="range" id="slider-q1" min="-10" max="10" step="0.5" value="4" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Carga neta <em>q</em><sub>2</sub></span>
+            <span class="val-badge" id="lbl-q2">-6,0 microCoulomb</span>
+          </div>
+          <input type="range" id="slider-q2" min="-10" max="10" step="0.5" value="-6" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Distancia de separación <em>r</em></span>
+            <span class="val-badge" id="lbl-r">0,30 metro</span>
+          </div>
+          <input type="range" id="slider-r" min="0.10" max="1.00" step="0.02" value="0.30" />
+        </div>
+
+        <div class="control-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="chk-ref-lines" checked />
+            <span>Mostrar ejes de referencia y líneas de proyección</span>
+          </label>
+          <div class="btn-row">
+            <button type="button" id="btn-double-r">Duplicar distancia (2<em>r</em>)</button>
+            <button type="button" id="btn-half-r">Reducir distancia a la mitad (<em>r</em>/2)</button>
+            <button type="button" id="btn-reset-tab2">Reiniciar</button>
+          </div>
+        </div>
+
+        <div class="readout-grid">
+          <div class="readout-box">
+            <div class="readout-title">Módulo |<span class="vec">F</span><sub>12</sub>| = |<span class="vec">F</span><sub>21</sub>|</div>
+            <div class="readout-value" id="read-f-mod">2,40 Newton</div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-title">Sentido sobre <em>q</em><sub>1</sub> (<span class="vec">F</span><sub>21</sub>)</div>
+            <div class="readout-value" id="read-dir-1">Hacia +x (derecha)</div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-title">Sentido sobre <em>q</em><sub>2</sub> (<span class="vec">F</span><sub>12</sub>)</div>
+            <div class="readout-value" id="read-dir-2">Hacia &minus;x (izquierda)</div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-title">Naturaleza de la fuerza</div>
+            <div class="readout-value" id="read-nature2">Atractiva</div>
+          </div>
+        </div>
+
+        <!-- Andamiaje Cuaderno vs Calculadora -->
+        <div class="scaffold-grid">
+          <div class="scaffold-box">
+            <h4>📓 En el cuaderno</h4>
+            <p>1. Planteo de la Ley de Coulomb para el módulo:</p>
+            <p style="margin: 0.3rem 0; font-weight: 700;">|F| = k &middot; |q<sub>1</sub>| &middot; |q<sub>2</sub>| / r<sup>2</sup></p>
+            <p id="notebook-sub">2. Sustitución en unidades SI:<br><em>k</em> = 8,99 &times; 10<sup>9</sup> N&middot;m<sup>2</sup>/C<sup>2</sup></p>
+          </div>
+          <div class="scaffold-box">
+            <h4>🧮 En la calculadora científica</h4>
+            <p>Usa la tecla <strong>EXP</strong> o <strong>&times;10<sup>x</sup></strong> (sin escribir &ldquo;&times;10&rdquo; manualmente) y paréntesis en el denominador:</p>
+            <div class="calc-keys" id="calc-seq">( 8.99 EXP 9 &times; 4 EXP -6 &times; 6 EXP -6 ) &divide; 0.30 x<sup>2</sup> =</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Indagación Guiada Pestaña 2 -->
+    <div class="pedagogy-section">
+      <div class="section-header-bar">
+        <h2>Actividad de Indagación Guiada · Pestaña 2</h2>
+        <div class="score-pill" id="score-tab2">Puntaje: 0,0 / 10</div>
+      </div>
+      <div id="quiz-container-tab2"></div>
+    </div>
+  </section>
+
+  <!-- ==================== PESTAÑA 3 ==================== -->
+  <section id="tab3" class="tab-panel">
+    <div class="epistemic-banner">
+      <strong>Evaluación de transferencia conceptual y cuantitativa:</strong> Resuelve los siguientes problemas aplicando el principio de neutralidad natural, los mecanismos de electrización, la conservación y cuantización de la carga y la Ley de Coulomb sin apoyo visual directo. Utiliza <em>e</em> = 1,60 &times; 10<sup>&minus;19</sup> Coulomb y <em>k</em> = 8,99 &times; 10<sup>9</sup> Newton&middot;metro<sup>2</sup>/Coulomb<sup>2</sup>.
+    </div>
+
+    <div class="pedagogy-section" style="margin-top: 0;">
+      <div class="section-header-bar">
+        <h2>Práctica Integradora · Escala Oficial EMS (0 a 10)</h2>
+        <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+          <div class="score-pill" id="score-tab3">Puntaje: 0,0 / 10</div>
+          <button type="button" id="btn-reset-quiz3">Reiniciar práctica</button>
+        </div>
+      </div>
+      <div id="quiz-container-tab3"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal Guía Docente -->
+<div class="modal-backdrop" id="teacher-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="modal-title" style="color:var(--primary); font-size:1.2rem;">📘 Guía Docente · Secuencia Didáctica y DUA</h2>
+      <button type="button" id="btn-close-modal" aria-label="Cerrar guía docente">✕ Cerrar</button>
+    </div>
+
+    <h3>1. Vigilancia Epistemológica y Evitación de Obstáculos</h3>
+    <ul>
+      <li><strong>Neutralidad inicial de la materia:</strong> En la naturaleza los cuerpos macroscópicos poseen carga neta nula (igual cantidad de protones y electrones). La simulación impide &ldquo;crear&rdquo; cargas de la nada; exige ejecutar un procedimiento físico (fricción, contacto o inducción-polarización) para manifestar el desequilibrio eléctrico.</li>
+      <li><strong>Distinción entre principio físico y cuenta algebraica:</strong> La Ley de Coulomb modela una interacción mutua (<span class="vec">F</span><sub>12</sub> = &minus;<span class="vec">F</span><sub>21</sub>). En el lienzo solo figuran símbolos vectoriales sin valores numéricos, reservando los módulos y unidades SI para los cuadros externos.</li>
+    </ul>
+
+    <h3>2. Estrategias de Diseño Universal para el Aprendizaje (DUA)</h3>
+    <ul>
+      <li><strong>Múltiples formas de representación:</strong> Modela explícitamente el balance de pares (+/&minus;) en estado neutro, el desplazamiento de electrones en fricción/contacto, la polarización espacial por inducción y el andamiaje entre cuaderno y calculadora científica.</li>
+      <li><strong>Accesibilidad y ergonomía:</strong> Modo claro por defecto, conmutador manual a modo oscuro, áreas táctiles amplias (&ge; 44 px) y diseño adaptativo para móviles y computadoras.</li>
+    </ul>
+
+    <h3>3. Sugerencia de Secuencia de Aula (90 minutos)</h3>
+    <ul>
+      <li><strong>Inicio (25 min) — Pestaña 1:</strong> Partiendo de dos cuerpos neutros, experimentar los tres métodos de electrización (fricción, contacto e inducción con conexión a tierra) verificando que la suma de cargas del sistema aislado nunca varía.</li>
+      <li><strong>Desarrollo (35 min) — Pestaña 2:</strong> Cuantificar la fuerza entre cuerpos ya electrizados, analizando la proporcionalidad directa con |<em>q</em><sub>1</sub>|&middot;|<em>q</em><sub>2</sub>| y la ley del inverso del cuadrado (1/<em>r</em><sup>2</sup>).</li>
+      <li><strong>Cierre y transferencia (30 min) — Pestaña 3:</strong> Evaluación autónoma de los 5 problemas integradores en escala de 0 a 10.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // ==================== CONSTANTES FÍSICAS SI ====================
+  const E_CHARGE = 1.60e-19; // Coulomb
+  const K_COULOMB = 8.99e9;  // N·m²/C²
+
+  // ==================== GESTIÓN DE TEMA Y PESTAÑAS ====================
+  const htmlEl = document.documentElement;
+  const btnTheme = document.getElementById("btn-theme-toggle");
+
+  btnTheme.addEventListener("click", () => {
+    const isDark = htmlEl.getAttribute("data-theme") === "dark";
+    htmlEl.setAttribute("data-theme", isDark ? "light" : "dark");
+    btnTheme.textContent = isDark ? "🌙 Modo oscuro" : "☀️ Modo claro";
+    drawTab1();
+    drawTab2();
+    drawGraph2();
+  });
+
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const tabPanels = document.querySelectorAll(".tab-panel");
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      tabBtns.forEach(b => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
+      tabPanels.forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      const target = document.getElementById(btn.dataset.tab);
+      if (target) target.classList.add("active");
+      drawTab1();
+      drawTab2();
+      drawGraph2();
+    });
+  });
+
+  // Modal Guía Docente
+  const modal = document.getElementById("teacher-modal");
+  document.getElementById("btn-teacher-guide").addEventListener("click", () => modal.classList.add("open"));
+  document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.remove("open"));
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.remove("open");
+  });
+
+  // ==================== UTILIDADES DE FORMATO Y DIBUJO ====================
+  function getCssVar(name) {
+    return getComputedStyle(htmlEl).getPropertyValue(name).trim();
+  }
+
+  function formatSci(val, unit, stateNote = "") {
+    const suffix = stateNote ? ` (${stateNote})` : "";
+    if (Math.abs(val) < 1e-30) return `0,00 ${unit}${suffix}`;
+    const sign = val < 0 ? "−" : "+";
+    const absVal = Math.abs(val);
+    const exp = Math.floor(Math.log10(absVal));
+    const mantissa = (absVal / Math.pow(10, exp)).toFixed(2).replace(".", ",");
+    if (exp === 0) {
+      return `${sign}${mantissa} ${unit}${suffix}`;
+    }
+    return `${sign}${mantissa} × 10<sup>${exp}</sup> ${unit}${suffix}`;
+  }
+
+  function drawVectorArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2.8) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 6) return;
+
+    const angle = Math.atan2(dy, dx);
+    const headLen = Math.min(13, Math.max(8, len * 0.22));
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = "round";
+
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - headLen * 0.7 * Math.cos(angle), y2 - headLen * 0.7 * Math.sin(angle));
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawVectorSymbol(ctx, baseText, subText, x, y, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = "italic bold 17px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(baseText, x, y);
+
+    const w = ctx.measureText(baseText).width;
+    const arrowY = y - 13;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.65, arrowY);
+    ctx.lineTo(x + w * 0.65, arrowY);
+    ctx.moveTo(x + w * 0.65 - 4, arrowY - 3);
+    ctx.lineTo(x + w * 0.65, arrowY);
+    ctx.lineTo(x + w * 0.65 - 4, arrowY + 3);
+    ctx.stroke();
+
+    if (subText) {
+      ctx.font = "bold 11px 'Segoe UI', sans-serif";
+      ctx.fillText(subText, x + w * 0.85, y + 6);
+    }
+    ctx.restore();
+  }
+
+  // ==================== PESTAÑA 1: NEUTRALIDAD Y PROCEDIMIENTOS ====================
+  const state1 = {
+    proc: "friccion", // "friccion" | "contacto" | "induccion"
+    // Estado siempre expresado en unidades de e (positivo = defecto de e-, negativo = exceso de e-)
+    nA: 0,
+    nB: 0,
+    // Contacto
+    inContact: false,
+    // Inducción
+    indProximity: 0, // 0 (lejos) a 100 (cerca, sin tocar)
+    indSign: -1,     // -1: inductor A negativo (-6e), +1: inductor A positivo (+6e)
+    groundedB: false,
+    // Animación
+    pulseProgress: 0,
+    pulseDir: 0,
+    // Arrastre en modo fricción
+    dragAx: 195,
+    dragAy: 205,
+    draggingA: false,
+    rubAccum: 0
+  };
+
+  const canvas1 = document.getElementById("canvasTab1");
+  const ctx1 = canvas1.getContext("2d");
+
+  const procButtons = document.querySelectorAll(".mode-btn");
+  procButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      procButtons.forEach(b => b.classList.remove("active-mode"));
+      btn.classList.add("active-mode");
+      state1.proc = btn.dataset.proc;
+
+      document.getElementById("controls-friccion").style.display = state1.proc === "friccion" ? "block" : "none";
+      document.getElementById("controls-contacto").style.display = state1.proc === "contacto" ? "block" : "none";
+      document.getElementById("controls-induccion").style.display = state1.proc === "induccion" ? "block" : "none";
+
+      const descEl = document.getElementById("proc-explanation");
+      const capEl = document.getElementById("canvas1-caption");
+
+      if (state1.proc === "friccion") {
+        state1.nA = 0;
+        state1.nB = 0;
+        state1.inContact = false;
+        state1.dragAx = 195;
+        state1.dragAy = 205;
+        descEl.innerHTML = "<strong>Fricción:</strong> Al frotar dos materiales inicialmente neutros (paño A y varilla B), la energía mecánica arranca electrones de uno hacia el otro. Ambos adquieren cargas netas de igual módulo y signos opuestos (<em>q</em><sub>total</sub> = 0).";
+        capEl.textContent = "Estado inicial natural: ambos cuerpos son eléctricamente neutros (q = 0). Frota A con B usando los botones o arrastrando el Cuerpo A sobre B.";
+      } else if (state1.proc === "contacto") {
+        state1.nA = -6;
+        state1.nB = 0;
+        state1.inContact = false;
+        descEl.innerHTML = "<strong>Contacto directo:</strong> Se parte del Cuerpo A previamente electrizado (−6 e⁻) y el Cuerpo B en estado neutro natural (0). Al tocarse, los electrones en exceso se repelen y se reparten entre ambos conductores.";
+        capEl.textContent = "Cuerpo A previamente electrizado y Cuerpo B neutro. Pulsa «Poner A y B en contacto» para observar la transferencia.";
+      } else if (state1.proc === "induccion") {
+        state1.indProximity = 0;
+        state1.indSign = -1;
+        state1.groundedB = false;
+        state1.nA = -6;
+        state1.nB = 0;
+        document.getElementById("slider-ind-dist").value = 0;
+        descEl.innerHTML = "<strong>Inducción y Polarización:</strong> El inductor electrizado A se acerca sin tocar al conductor neutro B. Las cargas de B se reordenan espacialmente (polarización). Si se conecta B a tierra, el intercambio de electrones con tierra deja a B con carga neta permanente.";
+        capEl.textContent = "Acerca el inductor A sin tocar al conductor B para polarizar sus cargas internas y luego prueba la conexión a tierra.";
+      }
+      updateTab1UI();
+    });
+  });
+
+  function updateTab1UI() {
+    let qA = state1.nA * E_CHARGE;
+    let qB = state1.nB * E_CHARGE;
+    let noteA = state1.nA === 0 ? "Neutro" : (state1.nA > 0 ? "Defecto de e⁻" : "Exceso de e⁻");
+    let noteB = state1.nB === 0 ? "Neutro" : (state1.nB > 0 ? "Defecto de e⁻" : "Exceso de e⁻");
+
+    if (state1.proc === "induccion" && state1.nB === 0 && state1.indProximity > 25) {
+      noteB = "Neutro polarizado";
+    }
+
+    const qTot = qA + qB;
+    document.getElementById("read-qa").innerHTML = formatSci(qA, "Coulomb", noteA);
+    document.getElementById("read-qb").innerHTML = formatSci(qB, "Coulomb", noteB);
+    document.getElementById("read-qtot").innerHTML = formatSci(qTot, "Coulomb", state1.proc === "induccion" && state1.groundedB ? "Sistema + Tierra" : "Conservada");
+
+    // Actualizar etiqueta de fricción
+    const transferred = Math.abs(state1.nA);
+    document.getElementById("lbl-fric-count").textContent =
+      transferred === 0 ? "0 electrones (estado neutro)" : `${transferred} e⁻ transferidos`;
+
+    // Actualizar etiqueta de inducción
+    const prox = state1.indProximity;
+    document.getElementById("lbl-ind-dist").textContent =
+      prox < 25 ? "Lejos (sin influencia)" : (prox < 75 ? "Cerca (polarización parcial)" : "Muy cerca (polarización intensa)");
+
+    let interTxt = "Nula (cuerpos neutros en equilibrio)";
+    if (state1.nA * state1.nB > 0) {
+      interTxt = "Repulsión mutua visible";
+    } else if (state1.nA * state1.nB < 0) {
+      interTxt = "Atracción mutua visible";
+    } else if (state1.proc === "induccion" && state1.nB === 0 && state1.indProximity >= 25) {
+      interTxt = "Atracción por polarización inducida";
+    }
+    document.getElementById("read-inter1").textContent = interTxt;
+
+    drawTab1();
+  }
+
+  function drawTab1() {
+    const W = canvas1.width;
+    const H = canvas1.height;
+    ctx1.clearRect(0, 0, W, H);
+
+    const bg = getCssVar("--canvas-bg");
+    const textCol = getCssVar("--text");
+    const borderCol = getCssVar("--border");
+
+    ctx1.fillStyle = bg;
+    ctx1.fillRect(0, 0, W, H);
+
+    // Recinto del sistema aislado
+    ctx1.save();
+    ctx1.strokeStyle = borderCol;
+    ctx1.setLineDash([7, 5]);
+    ctx1.lineWidth = 2;
+    ctx1.strokeRect(24, 24, W - 48, H - 48);
+    ctx1.restore();
+
+    ctx1.fillStyle = textCol;
+    ctx1.font = "600 13px 'Segoe UI', sans-serif";
+    ctx1.textAlign = "left";
+    ctx1.fillText("Sistema material (estado natural neutro)", 38, 46);
+
+    let ax = 195, ay = 205;
+    let bx = 445, by = 205;
+    const R = 56;
+
+    if (state1.proc === "friccion") {
+      ax = state1.dragAx;
+      ay = state1.dragAy;
+    } else if (state1.proc === "contacto" && state1.inContact) {
+      ax = 320 - R;
+      bx = 320 + R;
+    } else if (state1.proc === "induccion") {
+      // A se acerca a B sin tocarlo
+      ax = 160 + (state1.indProximity / 100) * 145;
+      bx = 445;
+    }
+
+    // Soportes aislantes
+    ctx1.fillStyle = "#64748b";
+    ctx1.fillRect(ax - 7, ay + R, 14, H - 24 - (ay + R));
+    ctx1.fillRect(bx - 7, by + R, 14, H - 24 - (by + R));
+
+    // Dibujo de conexión a tierra en modo inducción si está activa
+    if (state1.proc === "induccion" && state1.groundedB) {
+      ctx1.save();
+      ctx1.strokeStyle = "#16a34a";
+      ctx1.lineWidth = 2.5;
+      const gx = bx + R;
+      const gy = by;
+      ctx1.beginPath();
+      ctx1.moveTo(gx, gy);
+      ctx1.lineTo(gx + 34, gy);
+      ctx1.lineTo(gx + 34, gy + 75);
+      // Símbolo de tierra
+      ctx1.moveTo(gx + 20, gy + 75);
+      ctx1.lineTo(gx + 48, gy + 75);
+      ctx1.moveTo(gx + 25, gy + 82);
+      ctx1.lineTo(gx + 43, gy + 82);
+      ctx1.moveTo(gx + 30, gy + 89);
+      ctx1.lineTo(gx + 38, gy + 89);
+      ctx1.stroke();
+      ctx1.fillStyle = "#16a34a";
+      ctx1.font = "bold 11px sans-serif";
+      ctx1.fillText("Tierra", gx + 18, gy + 104);
+      ctx1.restore();
+    }
+
+    function drawSphereWithInternalCharges(cx, cy, nVal, label, polarizeShift = 0) {
+      let fill = "rgba(148, 163, 184, 0.14)";
+      let stroke = "#64748b";
+      if (nVal > 0) {
+        fill = "rgba(220, 38, 38, 0.16)";
+        stroke = "#dc2626";
+      } else if (nVal < 0) {
+        fill = "rgba(37, 99, 235, 0.16)";
+        stroke = "#2563eb";
+      }
+
+      ctx1.beginPath();
+      ctx1.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx1.fillStyle = fill;
+      ctx1.fill();
+      ctx1.lineWidth = 2.6;
+      ctx1.strokeStyle = stroke;
+      ctx1.stroke();
+
+      // Etiqueta simbólica externa
+      ctx1.fillStyle = textCol;
+      ctx1.font = "bold 15px 'Segoe UI', sans-serif";
+      ctx1.textAlign = "center";
+      ctx1.fillText(label, cx, cy - R - 16);
+
+      // 6 pares de cargas internas base (+ fijos en red cristalina, - móviles en conductores)
+      const basePairs = 6;
+      ctx1.font = "bold 14px monospace";
+      ctx1.textAlign = "center";
+      ctx1.textBaseline = "middle";
+
+      for (let i = 0; i < basePairs; i++) {
+        const row = Math.floor(i / 2) - 1;
+        const col = (i % 2 === 0 ? -1 : 1);
+        const px = cx + col * 16;
+        const py = cy + row * 22;
+
+        // Protón (en red fija)
+        ctx1.fillStyle = "#dc2626";
+        ctx1.fillText("+", px - 4, py);
+
+        // Electrón (se desplaza lateralmente si hay polarización por inducción)
+        const ex = Math.max(cx - R + 12, Math.min(cx + R - 12, px + 5 + polarizeShift));
+        ctx1.fillStyle = "#2563eb";
+        ctx1.fillText("−", ex, py);
+      }
+
+      // Cargas netas en exceso o defecto en la periferia
+      const count = Math.abs(nVal);
+      for (let j = 0; j < count; j++) {
+        const ang = (j / Math.max(1, count)) * Math.PI * 2 - Math.PI / 2;
+        const rx = cx + Math.cos(ang) * (R - 13);
+        const ry = cy + Math.sin(ang) * (R - 13);
+        ctx1.fillStyle = nVal > 0 ? "#dc2626" : "#2563eb";
+        ctx1.fillText(nVal > 0 ? "+" : "−", rx, ry);
+      }
+    }
+
+    // Calcular desplazamiento de polarización en B durante inducción
+    let polarShiftB = 0;
+    if (state1.proc === "induccion" && state1.indProximity >= 20) {
+      // Si inductor A es negativo (indSign = -1), repele electrones de B hacia la derecha (+shift)
+      polarShiftB = (-state1.indSign) * (state1.indProximity / 100) * 26;
+    }
+
+    drawSphereWithInternalCharges(ax, ay, state1.nA, state1.proc === "induccion" ? "Inductor A" : "Cuerpo A", 0);
+    drawSphereWithInternalCharges(bx, by, state1.nB, state1.proc === "induccion" ? "Conductor B" : "Cuerpo B", polarShiftB);
+
+    // Vectores de interacción electrostática (cuando se manifiesta carga o polarización)
+    const prod = state1.nA * state1.nB;
+    const inducedAttraction = (state1.proc === "induccion" && state1.nB === 0 && state1.indProximity >= 25);
+
+    if ((prod !== 0 || inducedAttraction) && !state1.inContact) {
+      const magScale = inducedAttraction
+        ? 24 + (state1.indProximity / 100) * 32
+        : Math.min(82, 26 + Math.sqrt(Math.abs(prod)) * 7.5);
+      const attract = prod < 0 || inducedAttraction;
+      const vecColor = "#0d9488";
+
+      ctx1.fillStyle = vecColor;
+      ctx1.beginPath();
+      ctx1.arc(ax, ay, 4.5, 0, Math.PI * 2);
+      ctx1.arc(bx, by, 4.5, 0, Math.PI * 2);
+      ctx1.fill();
+
+      if (attract) {
+        drawVectorArrow(ctx1, ax, ay, ax + magScale, ay, vecColor, 2.8);
+        drawVectorArrow(ctx1, bx, by, bx - magScale, by, vecColor, 2.8);
+        drawVectorSymbol(ctx1, "F", "BA", ax + magScale * 0.55, ay - 22, vecColor);
+        drawVectorSymbol(ctx1, "F", "AB", bx - magScale * 0.55, by - 22, vecColor);
+      } else {
+        drawVectorArrow(ctx1, ax, ay, ax - magScale, ay, vecColor, 2.8);
+        drawVectorArrow(ctx1, bx, by, bx + magScale, by, vecColor, 2.8);
+        drawVectorSymbol(ctx1, "F", "BA", ax - magScale * 0.55, ay - 22, vecColor);
+        drawVectorSymbol(ctx1, "F", "AB", bx + magScale * 0.55, by - 22, vecColor);
+      }
+    }
+
+    // Animación de electrón transferido
+    if (state1.pulseDir !== 0 && state1.pulseProgress < 1) {
+      const t = state1.pulseProgress;
+      const startX = state1.pulseDir === 1 ? ax : bx;
+      const endX = state1.pulseDir === 1 ? bx : ax;
+      const ex = startX + (endX - startX) * t;
+      const ey = ay - Math.sin(t * Math.PI) * 65;
+
+      ctx1.beginPath();
+      ctx1.arc(ex, ey, 10, 0, Math.PI * 2);
+      ctx1.fillStyle = "#2563eb";
+      ctx1.fill();
+      ctx1.fillStyle = "#ffffff";
+      ctx1.font = "bold 11px sans-serif";
+      ctx1.textAlign = "center";
+      ctx1.textBaseline = "middle";
+      ctx1.fillText("e⁻", ex, ey);
+    }
+  }
+
+  function animateElectronTransfer(dir) {
+    state1.pulseDir = dir;
+    state1.pulseProgress = 0;
+    function step() {
+      state1.pulseProgress += 0.055;
+      drawTab1();
+      if (state1.pulseProgress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        state1.pulseDir = 0;
+        drawTab1();
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  // Controles Modo 1: Fricción
+  document.getElementById("btn-rub-ab").addEventListener("click", () => {
+    if (state1.nA < 8 && state1.nB > -8) {
+      state1.nA += 1;
+      state1.nB -= 1;
+      updateTab1UI();
+      animateElectronTransfer(1);
+    }
+  });
+
+  document.getElementById("btn-rub-ba").addEventListener("click", () => {
+    if (state1.nB < 8 && state1.nA > -8) {
+      state1.nB += 1;
+      state1.nA -= 1;
+      updateTab1UI();
+      animateElectronTransfer(-1);
+    }
+  });
+
+  document.getElementById("btn-reset-neutro-1").addEventListener("click", () => {
+    state1.nA = 0;
+    state1.nB = 0;
+    state1.dragAx = 195;
+    state1.dragAy = 205;
+    updateTab1UI();
+  });
+
+  // Arrastre interactivo para frotar A contra B
+  function startDrag1(cx, cy) {
+    if (state1.proc !== "friccion") return;
+    const rect = canvas1.getBoundingClientRect();
+    const mx = (cx - rect.left) * (canvas1.width / rect.width);
+    const my = (cy - rect.top) * (canvas1.height / rect.height);
+    if (Math.hypot(mx - state1.dragAx, my - state1.dragAy) < 60) {
+      state1.draggingA = true;
+    }
+  }
+
+  function moveDrag1(cx, cy) {
+    if (!state1.draggingA || state1.proc !== "friccion") return;
+    const rect = canvas1.getBoundingClientRect();
+    const mx = Math.max(90, Math.min(540, (cx - rect.left) * (canvas1.width / rect.width)));
+    const my = Math.max(95, Math.min(310, (cy - rect.top) * (canvas1.height / rect.height)));
+    const prevX = state1.dragAx;
+    state1.dragAx = mx;
+    state1.dragAy = my;
+
+    // Si hay contacto de frotamiento con B (445, 205)
+    if (Math.hypot(mx - 445, my - 205) < 115) {
+      state1.rubAccum += Math.abs(mx - prevX);
+      if (state1.rubAccum > 45 && state1.nA < 8 && state1.nB > -8) {
+        state1.rubAccum = 0;
+        state1.nA += 1;
+        state1.nB -= 1;
+        animateElectronTransfer(1);
+      }
+    }
+    updateTab1UI();
+  }
+
+  canvas1.addEventListener("mousedown", e => startDrag1(e.clientX, e.clientY));
+  window.addEventListener("mousemove", e => moveDrag1(e.clientX, e.clientY));
+  window.addEventListener("mouseup", () => {
+    if (state1.draggingA) {
+      state1.draggingA = false;
+      state1.dragAx = 195;
+      state1.dragAy = 205;
+      drawTab1();
+    }
+  });
+  canvas1.addEventListener("touchstart", e => {
+    if (e.touches.length > 0) startDrag1(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener("touchmove", e => {
+    if (state1.draggingA && e.touches.length > 0) moveDrag1(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener("touchend", () => {
+    if (state1.draggingA) {
+      state1.draggingA = false;
+      state1.dragAx = 195;
+      state1.dragAy = 205;
+      drawTab1();
+    }
+  });
+
+  // Controles Modo 2: Contacto
+  document.getElementById("btn-prep-contact").addEventListener("click", () => {
+    state1.nA = -6;
+    state1.nB = 0;
+    state1.inContact = false;
+    updateTab1UI();
+  });
+
+  document.getElementById("btn-do-contact").addEventListener("click", () => {
+    state1.inContact = true;
+    const sum = state1.nA + state1.nB;
+    const half = Math.trunc(sum / 2);
+    state1.nA = half;
+    state1.nB = sum - half;
+    updateTab1UI();
+  });
+
+  document.getElementById("btn-sep-contact").addEventListener("click", () => {
+    state1.inContact = false;
+    updateTab1UI();
+  });
+
+  // Controles Modo 3: Inducción y Polarización
+  const sliderIndDist = document.getElementById("slider-ind-dist");
+  sliderIndDist.addEventListener("input", () => {
+    state1.indProximity = parseInt(sliderIndDist.value, 10);
+    updateTab1UI();
+  });
+
+  document.getElementById("btn-toggle-ind-sign").addEventListener("click", () => {
+    state1.indSign *= -1;
+    state1.nA = state1.indSign * 6;
+    state1.nB = 0;
+    state1.groundedB = false;
+    updateTab1UI();
+  });
+
+  document.getElementById("btn-ground-b").addEventListener("click", () => {
+    if (state1.indProximity < 25) {
+      alert("Acerca primero el inductor A al conductor B para producir polarización antes de conectar a tierra.");
+      return;
+    }
+    state1.groundedB = true;
+    // Si inductor A es negativo (indSign = -1), repele electrones de B hacia tierra -> B queda positivo (+3)
+    // Si inductor A es positivo (indSign = +1), atrae electrones desde tierra -> B queda negativo (-3)
+    const mag = Math.max(1, Math.round((state1.indProximity / 100) * 4));
+    state1.nB = -state1.indSign * mag;
+    updateTab1UI();
+  });
+
+  document.getElementById("btn-reset-ind").addEventListener("click", () => {
+    state1.indProximity = 0;
+    sliderIndDist.value = 0;
+    state1.nA = state1.indSign * 6;
+    state1.nB = 0;
+    state1.groundedB = false;
+    updateTab1UI();
+  });
+
+  // ==================== PESTAÑA 2: LEY DE COULOMB ====================
+  const state2 = {
+    q1_uC: 4.0,
+    q2_uC: -6.0,
+    r_m: 0.30,
+    showRef: true,
+    dragging: null
+  };
+
+  const canvas2 = document.getElementById("canvasTab2");
+  const ctx2 = canvas2.getContext("2d");
+  const canvasG2 = document.getElementById("canvasGraph2");
+  const ctxG2 = canvasG2.getContext("2d");
+
+  const sliderQ1 = document.getElementById("slider-q1");
+  const sliderQ2 = document.getElementById("slider-q2");
+  const sliderR = document.getElementById("slider-r");
+  const chkRef = document.getElementById("chk-ref-lines");
+
+  function computeCoulombForce() {
+    const q1 = state2.q1_uC * 1e-6;
+    const q2 = state2.q2_uC * 1e-6;
+    const r = state2.r_m;
+    return (K_COULOMB * Math.abs(q1) * Math.abs(q2)) / (r * r);
+  }
+
+  function updateTab2UI() {
+    const F = computeCoulombForce();
+    const fmtMicro = (v) => (v > 0 ? `+${v.toFixed(1).replace(".", ",")}` : v.toFixed(1).replace(".", ",")) + " microCoulomb";
+
+    document.getElementById("lbl-q1").textContent = fmtMicro(state2.q1_uC);
+    document.getElementById("lbl-q2").textContent = fmtMicro(state2.q2_uC);
+    document.getElementById("lbl-r").textContent = `${state2.r_m.toFixed(2).replace(".", ",")} metro`;
+
+    document.getElementById("read-f-mod").textContent = `${F.toFixed(2).replace(".", ",")} Newton`;
+
+    const prod = state2.q1_uC * state2.q2_uC;
+    if (prod === 0) {
+      document.getElementById("read-dir-1").textContent = "Nula (0 Newton)";
+      document.getElementById("read-dir-2").textContent = "Nula (0 Newton)";
+      document.getElementById("read-nature2").textContent = "Nula (cuerpo neutro)";
+    } else if (prod < 0) {
+      document.getElementById("read-dir-1").textContent = "Hacia +x (derecha)";
+      document.getElementById("read-dir-2").textContent = "Hacia −x (izquierda)";
+      document.getElementById("read-nature2").textContent = "Atractiva";
+    } else {
+      document.getElementById("read-dir-1").textContent = "Hacia −x (izquierda)";
+      document.getElementById("read-dir-2").textContent = "Hacia +x (derecha)";
+      document.getElementById("read-nature2").textContent = "Repulsiva";
+    }
+
+    const absQ1 = Math.abs(state2.q1_uC).toFixed(1);
+    const absQ2 = Math.abs(state2.q2_uC).toFixed(1);
+    const rStr = state2.r_m.toFixed(2);
+
+    document.getElementById("notebook-sub").innerHTML =
+      `2. Sustitución en unidades SI:<br>|F| = (8,99&times;10<sup>9</sup> &middot; ${absQ1.replace(".", ",")}&times;10<sup>&minus;6</sup> &middot; ${absQ2.replace(".", ",")}&times;10<sup>&minus;6</sup>) / (${rStr.replace(".", ",")})<sup>2</sup> = <strong>${F.toFixed(2).replace(".", ",")} Newton</strong>`;
+
+    document.getElementById("calc-seq").innerHTML =
+      `( 8.99 EXP 9 &times; ${absQ1} EXP -6 &times; ${absQ2} EXP -6 ) &divide; ${rStr} x<sup>2</sup> =`;
+
+    drawTab2();
+    drawGraph2();
+  }
+
+  function getChargePositionsTab2() {
+    const W = canvas2.width;
+    const centerX = W / 2;
+    const cy = 175;
+    const sepPx = 45 + state2.r_m * 395;
+    return {
+      x1: centerX - sepPx / 2,
+      x2: centerX + sepPx / 2,
+      cy
+    };
+  }
+
+  function drawTab2() {
+    const W = canvas2.width;
+    const H = canvas2.height;
+    ctx2.clearRect(0, 0, W, H);
+
+    const bg = getCssVar("--canvas-bg");
+    const grid = getCssVar("--grid-color");
+    const textCol = getCssVar("--text");
+    const mutedCol = getCssVar("--text-muted");
+
+    ctx2.fillStyle = bg;
+    ctx2.fillRect(0, 0, W, H);
+
+    const { x1, x2, cy } = getChargePositionsTab2();
+
+    if (state2.showRef) {
+      ctx2.save();
+      ctx2.strokeStyle = grid;
+      ctx2.lineWidth = 1;
+      for (let gx = 40; gx < W; gx += 40) {
+        ctx2.beginPath();
+        ctx2.moveTo(gx, 20);
+        ctx2.lineTo(gx, H - 30);
+        ctx2.stroke();
+      }
+
+      ctx2.strokeStyle = mutedCol;
+      ctx2.lineWidth = 1.4;
+      ctx2.beginPath();
+      ctx2.moveTo(30, cy);
+      ctx2.lineTo(W - 30, cy);
+      ctx2.stroke();
+      ctx2.fillStyle = mutedCol;
+      ctx2.font = "italic 14px 'Segoe UI', sans-serif";
+      ctx2.fillText("+x", W - 24, cy + 4);
+
+      ctx2.setLineDash([5, 4]);
+      ctx2.beginPath();
+      ctx2.moveTo(x1, cy);
+      ctx2.lineTo(x1, cy + 85);
+      ctx2.moveTo(x2, cy);
+      ctx2.lineTo(x2, cy + 85);
+      ctx2.stroke();
+      ctx2.restore();
+    }
+
+    const dimY = cy + 75;
+    ctx2.save();
+    ctx2.strokeStyle = textCol;
+    ctx2.lineWidth = 1.8;
+    ctx2.beginPath();
+    ctx2.moveTo(x1, dimY);
+    ctx2.lineTo(x2, dimY);
+    ctx2.stroke();
+    ctx2.beginPath();
+    ctx2.moveTo(x1, dimY - 6);
+    ctx2.lineTo(x1, dimY + 6);
+    ctx2.moveTo(x2, dimY - 6);
+    ctx2.lineTo(x2, dimY + 6);
+    ctx2.stroke();
+
+    ctx2.fillStyle = textCol;
+    ctx2.font = "italic bold 16px 'Segoe UI', sans-serif";
+    ctx2.textAlign = "center";
+    ctx2.fillText("r", (x1 + x2) / 2, dimY + 20);
+    ctx2.restore();
+
+    const F = computeCoulombForce();
+    const prod = state2.q1_uC * state2.q2_uC;
+    if (prod !== 0) {
+      const arrowLen = Math.min(135, Math.max(24, 22 + Math.log10(F + 1) * 48));
+      const attract = prod < 0;
+      const vecColor = "#0d9488";
+
+      if (attract) {
+        drawVectorArrow(ctx2, x1, cy, x1 + arrowLen, cy, vecColor, 3.0);
+        drawVectorArrow(ctx2, x2, cy, x2 - arrowLen, cy, vecColor, 3.0);
+        drawVectorSymbol(ctx2, "F", "21", x1 + arrowLen * 0.55, cy - 34, vecColor);
+        drawVectorSymbol(ctx2, "F", "12", x2 - arrowLen * 0.55, cy - 34, vecColor);
+      } else {
+        drawVectorArrow(ctx2, x1, cy, x1 - arrowLen, cy, vecColor, 3.0);
+        drawVectorArrow(ctx2, x2, cy, x2 + arrowLen, cy, vecColor, 3.0);
+        drawVectorSymbol(ctx2, "F", "21", x1 - arrowLen * 0.55, cy - 34, vecColor);
+        drawVectorSymbol(ctx2, "F", "12", x2 + arrowLen * 0.55, cy - 34, vecColor);
+      }
+    }
+
+    function drawPointCharge(x, y, qVal, sub) {
+      const radius = 20;
+      let fill = "#94a3b8";
+      let signStr = "0";
+      if (qVal > 0) {
+        fill = "#dc2626";
+        signStr = "+";
+      } else if (qVal < 0) {
+        fill = "#2563eb";
+        signStr = "−";
+      }
+
+      ctx2.beginPath();
+      ctx2.arc(x, y, radius, 0, Math.PI * 2);
+      ctx2.fillStyle = fill;
+      ctx2.fill();
+      ctx2.lineWidth = 2.5;
+      ctx2.strokeStyle = bg;
+      ctx2.stroke();
+
+      ctx2.beginPath();
+      ctx2.arc(x, y, 3.5, 0, Math.PI * 2);
+      ctx2.fillStyle = "#ffffff";
+      ctx2.fill();
+
+      ctx2.fillStyle = "#ffffff";
+      ctx2.font = "bold 16px sans-serif";
+      ctx2.textAlign = "center";
+      ctx2.textBaseline = "middle";
+      ctx2.fillText(signStr, x, y - 6);
+
+      ctx2.fillStyle = textCol;
+      ctx2.font = "italic bold 16px 'Segoe UI', sans-serif";
+      ctx2.fillText("q", x - 4, y - radius - 14);
+      ctx2.font = "bold 11px 'Segoe UI', sans-serif";
+      ctx2.fillText(sub, x + 5, y - radius - 10);
+    }
+
+    drawPointCharge(x1, cy, state2.q1_uC, "1");
+    drawPointCharge(x2, cy, state2.q2_uC, "2");
+  }
+
+  function drawGraph2() {
+    const W = canvasG2.width;
+    const H = canvasG2.height;
+    ctxG2.clearRect(0, 0, W, H);
+
+    const bg = getCssVar("--canvas-bg");
+    const grid = getCssVar("--grid-color");
+    const textCol = getCssVar("--text");
+    const primary = getCssVar("--primary");
+    const accent = getCssVar("--accent");
+
+    ctxG2.fillStyle = bg;
+    ctxG2.fillRect(0, 0, W, H);
+
+    const padL = 54, padR = 24, padT = 20, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    ctxG2.strokeStyle = textCol;
+    ctxG2.lineWidth = 1.6;
+    ctxG2.beginPath();
+    ctxG2.moveTo(padL, padT);
+    ctxG2.lineTo(padL, padT + plotH);
+    ctxG2.lineTo(padL + plotW, padT + plotH);
+    ctxG2.stroke();
+
+    ctxG2.fillStyle = textCol;
+    ctxG2.font = "italic bold 13px 'Segoe UI', sans-serif";
+    ctxG2.textAlign = "center";
+    ctxG2.fillText("|F|", padL - 22, padT + 10);
+    ctxG2.fillText("r", padL + plotW + 10, padT + plotH + 4);
+
+    const q1 = Math.abs(state2.q1_uC) * 1e-6;
+    const q2 = Math.abs(state2.q2_uC) * 1e-6;
+    const prodAbs = K_COULOMB * q1 * q2;
+    const fMaxScale = Math.max(1, prodAbs / (0.15 * 0.15));
+
+    ctxG2.strokeStyle = grid;
+    ctxG2.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) {
+      const gy = padT + (plotH * i) / 4;
+      ctxG2.beginPath();
+      ctxG2.moveTo(padL, gy);
+      ctxG2.lineTo(padL + plotW, gy);
+      ctxG2.stroke();
+    }
+
+    ctxG2.save();
+    ctxG2.beginPath();
+    ctxG2.rect(padL, padT, plotW, plotH);
+    ctxG2.clip();
+
+    ctxG2.strokeStyle = primary;
+    ctxG2.lineWidth = 2.6;
+    ctxG2.beginPath();
+    let started = false;
+    for (let r = 0.10; r <= 1.001; r += 0.01) {
+      const fVal = prodAbs / (r * r);
+      const px = padL + ((r - 0.10) / 0.90) * plotW;
+      const py = padT + plotH - (Math.min(fVal, fMaxScale) / fMaxScale) * plotH;
+      if (!started) {
+        ctxG2.moveTo(px, py);
+        started = true;
+      } else {
+        ctxG2.lineTo(px, py);
+      }
+    }
+    ctxG2.stroke();
+    ctxG2.restore();
+
+    const fCur = computeCoulombForce();
+    const curX = padL + ((state2.r_m - 0.10) / 0.90) * plotW;
+    const curY = padT + plotH - (Math.min(fCur, fMaxScale) / fMaxScale) * plotH;
+
+    ctxG2.save();
+    ctxG2.setLineDash([4, 4]);
+    ctxG2.strokeStyle = accent;
+    ctxG2.beginPath();
+    ctxG2.moveTo(curX, padT + plotH);
+    ctxG2.lineTo(curX, curY);
+    ctxG2.lineTo(padL, curY);
+    ctxG2.stroke();
+    ctxG2.restore();
+
+    ctxG2.beginPath();
+    ctxG2.arc(curX, curY, 6, 0, Math.PI * 2);
+    ctxG2.fillStyle = accent;
+    ctxG2.fill();
+  }
+
+  function handlePointerDown2(clientX, clientY) {
+    const rect = canvas2.getBoundingClientRect();
+    const mx = (clientX - rect.left) * (canvas2.width / rect.width);
+    const my = (clientY - rect.top) * (canvas2.height / rect.height);
+    const { x1, x2, cy } = getChargePositionsTab2();
+
+    if (Math.hypot(mx - x1, my - cy) < 32) state2.dragging = "q1";
+    else if (Math.hypot(mx - x2, my - cy) < 32) state2.dragging = "q2";
+  }
+
+  function handlePointerMove2(clientX) {
+    if (!state2.dragging) return;
+    const rect = canvas2.getBoundingClientRect();
+    const mx = (clientX - rect.left) * (canvas2.width / rect.width);
+    const centerX = canvas2.width / 2;
+    const halfSep = Math.abs(mx - centerX);
+    const sepPx = Math.min(440, Math.max(84.5, halfSep * 2));
+    let newR = (sepPx - 45) / 395;
+    newR = Math.round(newR / 0.02) * 0.02;
+    newR = Math.min(1.00, Math.max(0.10, newR));
+    state2.r_m = Number(newR.toFixed(2));
+    sliderR.value = state2.r_m;
+    updateTab2UI();
+  }
+
+  canvas2.addEventListener("mousedown", e => handlePointerDown2(e.clientX, e.clientY));
+  window.addEventListener("mousemove", e => handlePointerMove2(e.clientX));
+  window.addEventListener("mouseup", () => { state2.dragging = null; });
+
+  canvas2.addEventListener("touchstart", e => {
+    if (e.touches.length > 0) handlePointerDown2(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener("touchmove", e => {
+    if (state2.dragging && e.touches.length > 0) handlePointerMove2(e.touches[0].clientX);
+  }, { passive: true });
+  window.addEventListener("touchend", () => { state2.dragging = null; });
+
+  sliderQ1.addEventListener("input", () => { state2.q1_uC = parseFloat(sliderQ1.value); updateTab2UI(); });
+  sliderQ2.addEventListener("input", () => { state2.q2_uC = parseFloat(sliderQ2.value); updateTab2UI(); });
+  sliderR.addEventListener("input", () => { state2.r_m = parseFloat(sliderR.value); updateTab2UI(); });
+  chkRef.addEventListener("change", () => { state2.showRef = chkRef.checked; drawTab2(); });
+
+  document.getElementById("btn-double-r").addEventListener("click", () => {
+    state2.r_m = Math.min(1.00, Number((state2.r_m * 2).toFixed(2)));
+    sliderR.value = state2.r_m;
+    updateTab2UI();
+  });
+
+  document.getElementById("btn-half-r").addEventListener("click", () => {
+    state2.r_m = Math.max(0.10, Number((state2.r_m / 2).toFixed(2)));
+    sliderR.value = state2.r_m;
+    updateTab2UI();
+  });
+
+  document.getElementById("btn-reset-tab2").addEventListener("click", () => {
+    state2.q1_uC = 4.0;
+    state2.q2_uC = -6.0;
+    state2.r_m = 0.30;
+    sliderQ1.value = 4.0;
+    sliderQ2.value = -6.0;
+    sliderR.value = 0.30;
+    updateTab2UI();
+  });
+
+  // ==================== BANCOS DE PREGUNTAS (ESCALA 0 A 10) ====================
+  const questionsTab1 = [
+    {
+      q: "1. En estado natural, un trozo de vidrio y un paño de seda no se atraen ni se repelen eléctricamente. ¿Cuál es la razón física fundamental?",
+      options: [
+        "Porque ninguno de los dos materiales contiene protones ni electrones en sus átomos.",
+        "Porque ambos cuerpos son eléctricamente neutros (tienen igual cantidad de cargas positivas y negativas balanceadas).",
+        "Porque la carga eléctrica solo aparece cuando se fabrica en un laboratorio."
+      ],
+      correct: 1,
+      explanation: "La carga eléctrica es una propiedad intrínseca de toda la materia, pero en estado natural los cuerpos tienen carga neta nula (equilibrio entre protones y electrones). Se requiere un procedimiento físico (fricción, contacto o inducción) para romper ese equilibrio."
+    },
+    {
+      q: "2. En el modo «1. Fricción», frota los cuerpos inicialmente neutros transfiriendo 3 electrones desde A hacia B. ¿Qué cargas adquieren ambos cuerpos?",
+      options: [
+        "qₐ = +4,80 × 10⁻¹⁹ Coulomb (defecto de electrones) y qᵦ = −4,80 × 10⁻¹⁹ Coulomb (exceso de electrones).",
+        "Ambos quedan con carga negativa −4,80 × 10⁻¹⁹ Coulomb.",
+        "qₐ = −4,80 × 10⁻¹⁹ Coulomb y qᵦ = 0,00 Coulomb."
+      ],
+      correct: 0,
+      explanation: "Por conservación de la carga, al pasar 3 electrones de A hacia B, el cuerpo A queda con 3 cargas positivas sin compensar (+3e) y el cuerpo B con 3 electrones en exceso (−3e), manteniendo q_total = 0."
+    },
+    {
+      q: "3. Selecciona el modo «2. Contacto directo», prepara A electrizado (−6 e⁻) y B neutro (0), y luego pulsa «Poner A y B en contacto». ¿Qué ocurre?",
+      options: [
+        "Los electrones en exceso de A se repelen entre sí y parte de ellos migran hacia el conductor neutro B hasta repartirse equitativamente (−3 e⁻ en cada uno).",
+        "El cuerpo neutro B destruye las cargas negativas de A y ambos vuelven a cero.",
+        "Todos los electrones pasan a B y el cuerpo A queda positivo."
+      ],
+      correct: 0,
+      explanation: "Al poner en contacto dos conductores idénticos, la carga neta total (−6e + 0 = −6e) se distribuye por igual entre ambos (−3e en cada esfera), manifestando ahora una fuerza de repulsión mutua al separarlos."
+    },
+    {
+      q: "4. En el modo «3. Inducción y Polarización», acerca el inductor negativo A al conductor neutro B sin tocarlo. ¿Por qué aparece una fuerza de atracción aunque B siga teniendo carga neta nula?",
+      options: [
+        "Porque los electrones libres de B son repelidos hacia el extremo lejano, dejando el lado cercano a A con déficit de electrones (zona positiva más próxima al inductor).",
+        "Porque el inductor A transfiere protones a través del aire hacia B.",
+        "Porque la gravedad entre ambas esferas aumenta al acercarlas."
+      ],
+      correct: 0,
+      explanation: "La polarización redistribuye las cargas dentro del conductor neutro B sin cambiar su carga neta. Como las cargas positivas quedan más cerca del inductor negativo que los electrones repelidos, la atracción supera a la repulsión."
+    }
+  ];
+
+  const questionsTab2 = [
+    {
+      q: "1. Fija q₁ = +4,0 microCoulomb, q₂ = −6,0 microCoulomb y r = 0,20 metro. Luego pulsa «Duplicar distancia (2r)» para llevar r a 0,40 metro. ¿Cómo cambia el módulo de la fuerza eléctrica?",
+      options: [
+        "Se reduce a la mitad.",
+        "Se reduce a la cuarta parte (es 4 veces menor).",
+        "Se cuadruplica."
+      ],
+      correct: 1,
+      explanation: "La Ley de Coulomb establece que |F| es inversamente proporcional al cuadrado de la distancia (1/r²). Al duplicar r (factor 2), el denominador crece por 2² = 4, por lo que la fuerza pasa de 5,40 Newton a 1,35 Newton."
+    },
+    {
+      q: "2. Si q₁ = +8,0 microCoulomb y q₂ = −2,0 microCoulomb, compara los vectores fuerza dibujados sobre cada partícula. ¿Qué relación cumplen sus módulos?",
+      options: [
+        "La fuerza sobre q₂ es 4 veces mayor porque tiene menor carga.",
+        "La fuerza sobre q₁ es 4 veces mayor porque tiene mayor carga.",
+        "Ambas fuerzas tienen exactamente el mismo módulo y sentidos opuestos."
+      ],
+      correct: 2,
+      explanation: "La interacción electrostática es mutua y cumple la Tercera Ley de Newton: |F₁₂| = |F₂₁| = k·|q₁|·|q₂|/r². El producto |q₁|·|q₂| es idéntico para ambas cargas."
+    },
+    {
+      q: "3. Manteniendo constante la distancia r = 0,30 metro, si duplicamos el valor de q₁ (de +4,0 a +8,0 microCoulomb) sin cambiar q₂, ¿qué sucede con la fuerza?",
+      options: [
+        "El módulo de la fuerza se duplica.",
+        "El módulo de la fuerza se cuadruplica.",
+        "El módulo de la fuerza no cambia."
+      ],
+      correct: 0,
+      explanation: "El módulo de la fuerza eléctrica es directamente proporcional al producto |q₁|·|q₂|. Al duplicar una sola de las cargas manteniendo fija la otra y la distancia, la fuerza se duplica."
+    },
+    {
+      q: "4. Observa la gráfica |F| en función de r al arrastrar una carga hacia la otra (r → 0,10 metro). ¿Qué forma tiene la curva?",
+      options: [
+        "Una recta decreciente con pendiente constante.",
+        "Una curva hiperbólica (1/r²) que crece muy rápidamente a distancias pequeñas.",
+        "Una parábola que pasa por el origen."
+      ],
+      correct: 1,
+      explanation: "La dependencia proporcional a 1/r² genera una curva decreciente no lineal: cuando las cargas se acercan mucho, la intensidad de la interacción crece de forma pronunciada."
+    }
+  ];
+
+  const questionsTab3 = [
+    {
+      q: "1. Una barra de ebonita y un paño de lana, inicialmente neutros, se frotan entre sí. Tras el procedimiento, la barra queda con carga neta de −6,40 × 10⁻¹⁸ Coulomb. ¿Qué carga adquirió el paño de lana y cuántos electrones se transfirieron?",
+      options: [
+        "El paño adquirió +6,40 × 10⁻¹⁸ Coulomb tras ceder 40 electrones a la barra.",
+        "El paño adquirió −6,40 × 10⁻¹⁸ Coulomb tras recibir 40 electrones.",
+        "El paño permaneció neutro (0,00 Coulomb) porque la carga se creó en la barra."
+      ],
+      correct: 0,
+      explanation: "Por conservación de la carga en un sistema inicialmente neutro, el paño pierde los mismos 40 electrones que gana la barra: N = (6,40 × 10⁻¹⁸ Coulomb) / (1,60 × 10⁻¹⁹ Coulomb) = 40."
+    },
+    {
+      q: "2. Una esfera conductora A con carga +10 microCoulomb se pone en contacto con otra esfera conductora idéntica B que se encontraba en estado natural neutro (0 microCoulomb). Luego se separan. ¿Con qué carga queda cada esfera?",
+      options: [
+        "+10 microCoulomb cada una.",
+        "+5,0 microCoulomb cada una.",
+        "0,0 microCoulomb cada una."
+      ],
+      correct: 1,
+      explanation: "La carga neta inicial del sistema es +10 + 0 = +10 microCoulomb. Al ser conductores idénticos en contacto, electrones de la esfera neutra B migran hacia A hasta igualar potenciales, dejando +5,0 microCoulomb en cada esfera."
+    },
+    {
+      q: "3. Se acerca una varilla cargada positivamente a una esfera metálica neutra aislada sin tocarla, se conecta brevemente la esfera a tierra, se retira la conexión a tierra y finalmente se aleja la varilla. ¿Qué signo de carga neta adquiere la esfera?",
+      options: [
+        "Negativa, porque la varilla positiva atrajo electrones desde tierra hacia la esfera.",
+        "Positiva, igual que la varilla inductora.",
+        "Neutra, porque nunca hubo contacto directo con la varilla."
+      ],
+      correct: 0,
+      explanation: "Durante la inducción, la varilla positiva atrae electrones desde tierra hacia la esfera neutra; al cortar la conexión a tierra antes de alejar la varilla, esos electrones quedan atrapados dejando la esfera cargada negativamente."
+    },
+    {
+      q: "4. Dos cargas puntuales q₁ = +3,0 microCoulomb y q₂ = +5,0 microCoulomb se encuentran en el vacío separadas por r = 0,50 metro. ¿Cuál es el módulo de la fuerza eléctrica entre ellas?",
+      options: [
+        "0,54 Newton (repulsiva)",
+        "0,27 Newton (atractiva)",
+        "5,40 Newton (repulsiva)"
+      ],
+      correct: 0,
+      explanation: "|F| = (8,99 × 10⁹ × 3,0 × 10⁻⁶ × 5,0 × 10⁻⁶) / (0,50)² = 0,13485 / 0,25 ≈ 0,54 Newton. Como ambas cargas son positivas, la fuerza es repulsiva."
+    },
+    {
+      q: "5. Dos cargas puntuales en el vacío se atraen con una fuerza de módulo 1,80 Newton cuando están separadas cierta distancia d. Si ambas cargas se triplican y la distancia se triplica (3d), ¿cuál será el nuevo módulo de la fuerza?",
+      options: [
+        "1,80 Newton (se mantiene igual).",
+        "5,40 Newton (se triplica).",
+        "0,60 Newton (se reduce a la tercera parte)."
+      ],
+      correct: 0,
+      explanation: "El numerador |q₁|·|q₂| aumenta por un factor 3 × 3 = 9, y el denominador r² aumenta por (3)² = 9. Como 9 / 9 = 1, el módulo de la fuerza permanece en 1,80 Newton."
+    }
+  ];
+
+  function renderQuiz(containerId, scoreId, questions) {
+    const container = document.getElementById(containerId);
+    const scorePill = document.getElementById(scoreId);
+    container.innerHTML = "";
+    let correctCount = 0;
+
+    function updateScore() {
+      const score10 = (correctCount / questions.length) * 10;
+      scorePill.textContent = `Puntaje: ${score10.toFixed(1).replace(".", ",")} / 10`;
+    }
+    updateScore();
+
+    questions.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = "question-card";
+
+      const qTitle = document.createElement("div");
+      qTitle.className = "question-text";
+      qTitle.textContent = item.q;
+      card.appendChild(qTitle);
+
+      const optsList = document.createElement("div");
+      optsList.className = "options-list";
+
+      const fbBox = document.createElement("div");
+      fbBox.className = "feedback-box";
+
+      const buttons = [];
+      item.options.forEach((optText, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = optText;
+
+        btn.addEventListener("click", () => {
+          buttons.forEach(b => (b.disabled = true));
+          const isOk = optIdx === item.correct;
+          if (isOk) {
+            btn.classList.add("correct");
+            correctCount++;
+            fbBox.className = "feedback-box show ok";
+            fbBox.innerHTML = `<strong>¡Correcto!</strong> ${item.explanation}`;
+          } else {
+            btn.classList.add("incorrect");
+            buttons[item.correct].classList.add("correct");
+            fbBox.className = "feedback-box show err";
+            fbBox.innerHTML = `<strong>Revisa el concepto:</strong> ${item.explanation}`;
+          }
+          updateScore();
+        });
+
+        buttons.push(btn);
+        optsList.appendChild(btn);
+      });
+
+      card.appendChild(optsList);
+      card.appendChild(fbBox);
+      container.appendChild(card);
+
+      if (idx < questions.length - 1) {
+        const hr = document.createElement("hr");
+        hr.className = "q-divider";
+        container.appendChild(hr);
+      }
+    });
+  }
+
+  document.getElementById("btn-reset-quiz3").addEventListener("click", () => {
+    renderQuiz("quiz-container-tab3", "score-tab3", questionsTab3);
+  });
+
+  // Inicialización general (parte estrictamente desde neutralidad qA = 0, qB = 0)
+  updateTab1UI();
+  updateTab2UI();
+  renderQuiz("quiz-container-tab1", "score-tab1", questionsTab1);
+  renderQuiz("quiz-container-tab2", "score-tab2", questionsTab2);
+  renderQuiz("quiz-container-tab3", "score-tab3", questionsTab3);
+})();
+</script>
+</body>
+</html>
