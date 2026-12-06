@@ -168,6 +168,16 @@
       background-color: var(--primary-hover);
     }
 
+    button.btn-success {
+      background-color: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    [data-theme="dark"] button.btn-success {
+      color: #052e16;
+    }
+
     button.mode-btn.active-mode {
       background-color: var(--primary);
       color: #ffffff;
@@ -230,6 +240,24 @@
       padding: 0.85rem 1rem;
       margin-bottom: 1.25rem;
       font-size: 0.92rem;
+    }
+
+    /* Nota explícita de conservación de la carga según frontera del sistema */
+    .conservation-callout {
+      background-color: var(--success-soft);
+      border: 1.5px solid var(--success);
+      border-left: 5px solid var(--success);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      margin-top: 0.75rem;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .conservation-callout.open-system {
+      background-color: var(--warning-soft);
+      border-color: var(--warning);
+      border-left-color: var(--warning);
     }
 
     /* Layout panorámico en escritorio / columna única en móvil */
@@ -356,7 +384,7 @@
     /* Cuadros de lectura SI externos */
     .readout-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 0.65rem;
       margin-top: 0.75rem;
     }
@@ -375,7 +403,7 @@
     }
 
     .readout-value {
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       font-weight: 800;
       color: var(--text);
       margin-top: 0.15rem;
@@ -638,7 +666,7 @@
   <!-- ==================== PESTAÑA 1 ==================== -->
   <section id="tab1" class="tab-panel active">
     <div class="epistemic-banner">
-      <strong>Principio de partida y alcance del modelo:</strong> En la naturaleza, la materia ordinaria es <strong>eléctricamente neutra</strong> (cada cuerpo contiene igual cantidad de protones y electrones, por lo que su carga neta inicial es nula: <em>q</em> = 0). La carga eléctrica como propiedad intrínseca de la materia <em>solo se manifiesta macroscópicamente</em> cuando un <strong>procedimiento físico</strong> (fricción, contacto o inducción/polarización) rompe ese equilibrio local. Se considera un sistema aislado de dos cuerpos sobre soportes aislantes ideales, despreciando pérdidas hacia el aire húmedo y efectos gravitatorios.
+      <strong>Principio de partida y alcance del modelo:</strong> En la naturaleza, la materia ordinaria es <strong>eléctricamente neutra</strong> (cada cuerpo contiene igual cantidad de protones y electrones, por lo que su carga neta inicial es nula: <em>q</em> = 0). La carga eléctrica como propiedad intrínseca de la materia <em>solo se manifiesta macroscópicamente</em> cuando un <strong>procedimiento físico</strong> (fricción, contacto o inducción/polarización) rompe ese equilibrio local. Se considera un sistema aislado de dos cuerpos sobre soportes aislantes ideales (salvo cuando se conecta explícitamente a Tierra), despreciando pérdidas hacia el aire húmedo y efectos gravitatorios.
     </div>
 
     <div class="props-grid">
@@ -648,7 +676,7 @@
       </div>
       <div class="prop-card">
         <h4>1. Conservación de la carga</h4>
-        <p>En todo sistema aislado, la carga eléctrica total permanece invariable antes, durante y después de cualquier procedimiento de electrización: <em>q</em><sub>total</sub> = <em>q</em><sub>A</sub> + <em>q</em><sub>B</sub> = constante.</p>
+        <p>En todo <strong>sistema aislado</strong>, la carga eléctrica total permanece invariable antes, durante y después de cualquier procedimiento: &Sigma;<em>q</em> = constante. Si el cuerpo intercambia electrones con Tierra, el sistema aislado es <strong>A + B + Tierra</strong>.</p>
       </div>
       <div class="prop-card">
         <h4>2. Cuantización de la carga</h4>
@@ -680,7 +708,7 @@
             <button type="button" class="mode-btn" data-proc="induccion">3. Inducción y Polarización</button>
           </div>
           <div class="mechanism-desc" id="proc-explanation">
-            <strong>Fricción:</strong> Al frotar dos materiales inicialmente neutros (ej. paño A y varilla B), la energía mecánica arranca electrones de uno hacia el otro. Ambos adquieren cargas netas de igual módulo y signos opuestos (<em>q</em><sub>total</sub> = 0).
+            <strong>Fricción:</strong> Al frotar dos materiales inicialmente neutros (paño A y varilla B), la energía mecánica en la zona de contacto arranca electrones de uno hacia el otro. Ambos adquieren cargas netas de igual módulo y signos opuestos (<em>q</em><sub>total</sub> = 0).
           </div>
         </div>
 
@@ -688,15 +716,15 @@
         <div class="control-group" id="controls-friccion">
           <div class="control-label">
             <span>Acción física de frotamiento entre A y B</span>
-            <span class="val-badge" id="lbl-fric-count">0 electrones transferidos</span>
+            <span class="val-badge" id="lbl-fric-count">0 electrones (estado neutro)</span>
           </div>
           <div class="btn-row">
             <button type="button" class="btn-primary" id="btn-rub-ab">Frotar: transferir 1 e<sup>&minus;</sup> de A &rarr; B</button>
-            <button type="button" id="btn-rub-ba">Frotar: transferir 1 e<sup>&minus;</sup> de B &rarr; A</button>
+            <button type="button" class="btn-primary" id="btn-rub-ba">Frotar: transferir 1 e<sup>&minus;</sup> de B &rarr; A</button>
             <button type="button" id="btn-reset-neutro-1">Restaurar neutralidad (<em>q</em> = 0)</button>
           </div>
           <p style="font-size:0.83rem; color:var(--text-muted); margin-top:0.45rem;">
-            También puedes arrastrar el Cuerpo A sobre el Cuerpo B dentro del lienzo para frotarlos directamente.
+            También puedes arrastrar el <strong>Cuerpo A sobre B</strong> (transfiere e<sup>&minus;</sup> de A &rarr; B) o el <strong>Cuerpo B sobre A</strong> (transfiere e<sup>&minus;</sup> de B &rarr; A) dentro del lienzo para frotarlos directamente.
           </p>
         </div>
 
@@ -705,11 +733,11 @@
             <span>Electrización por contacto entre conductores idénticos</span>
           </div>
           <p style="font-size:0.86rem; margin-bottom:0.45rem;">
-            Parte de un sistema donde el Cuerpo A ya fue electrizado previamente (por fricción) y el Cuerpo B está inicialmente <strong>neutro</strong>.
+            Parte de un sistema aislado donde el Cuerpo A ya fue electrizado previamente (por fricción) y el Cuerpo B está inicialmente <strong>neutro</strong>.
           </p>
           <div class="btn-row">
             <button type="button" class="btn-primary" id="btn-prep-contact">Preparar A electrizado (&minus;6 e<sup>&minus;</sup>) y B neutro (0)</button>
-            <button type="button" id="btn-do-contact">Poner A y B en contacto</button>
+            <button type="button" class="btn-primary" id="btn-do-contact">Poner A y B en contacto</button>
             <button type="button" id="btn-sep-contact">Separar cuerpos</button>
           </div>
         </div>
@@ -719,7 +747,9 @@
             <span>Polarización e Inducción electrostática (sin contacto)</span>
           </div>
           <p style="font-size:0.86rem; margin-bottom:0.45rem;">
-            Acerca el inductor A (electrizado) al conductor B (inicialmente <strong>neutro</strong>) sin tocarlo. Observa cómo se polarizan las cargas internas de B y qué ocurre si conectas B a tierra.
+            1. Acerca el inductor A al conductor neutro B (polarización).<br>
+            2. Pulsa <strong>Conectar B a tierra</strong> para permitir el intercambio de electrones con Tierra.<br>
+            3. Pulsa <strong>Desconectar tierra</strong> antes de alejar A para dejar B con carga neta permanente.
           </p>
           <div class="control-label">
             <span>Separación entre inductor A y conductor B</span>
@@ -728,7 +758,7 @@
           <input type="range" id="slider-ind-dist" min="0" max="100" step="5" value="0" />
           <div class="btn-row">
             <button type="button" id="btn-toggle-ind-sign">Cambiar signo del inductor A (&minus; / +)</button>
-            <button type="button" class="btn-primary" id="btn-ground-b">Conectar B a tierra (descarga electrones)</button>
+            <button type="button" class="btn-primary" id="btn-ground-b">Conectar B a tierra</button>
             <button type="button" id="btn-reset-ind">Reiniciar inducción</button>
           </div>
         </div>
@@ -742,14 +772,19 @@
             <div class="readout-title">Carga neta Cuerpo B (<em>q</em><sub>B</sub>)</div>
             <div class="readout-value" id="read-qb">0,00 Coulomb (Neutro)</div>
           </div>
-          <div class="readout-box">
-            <div class="readout-title">Carga neta total (<em>q</em><sub>A</sub> + <em>q</em><sub>B</sub>)</div>
-            <div class="readout-value" id="read-qtot">0,00 Coulomb (Conservada)</div>
+          <div class="readout-box" id="box-qtot">
+            <div class="readout-title" id="title-qtot">Suma en el par A + B (<em>q</em><sub>A</sub> + <em>q</em><sub>B</sub>)</div>
+            <div class="readout-value" id="read-qtot">0,00 Coulomb (Sistema aislado)</div>
           </div>
           <div class="readout-box">
             <div class="readout-title">Manifestación macroscópica</div>
             <div class="readout-value" id="read-inter1">Nula (equilibrio de cargas)</div>
           </div>
+        </div>
+
+        <!-- Cuadro pedagógico explícito sobre conservación de la carga -->
+        <div class="conservation-callout" id="conservation-note">
+          <strong>Balance de conservación de la carga:</strong> El par <strong>A + B</strong> está sobre soportes aislantes (sistema aislado). Los electrones solo pasan de un cuerpo al otro, por lo que <em>q</em><sub>A</sub> + <em>q</em><sub>B</sub> permanece constante en todo momento.
         </div>
       </div>
     </div>
@@ -780,7 +815,7 @@
           Arrastra las cargas <em>q</em><sub>1</sub> o <em>q</em><sub>2</sub> directamente sobre el lienzo o ajusta los controles. En el dibujo solo se indican símbolos (<span class="vec">F</span><sub>12</sub>, <span class="vec">F</span><sub>21</sub>, <em>r</em>); las magnitudes se muestran en el panel numérico.
         </p>
 
-        <h3 style="margin-top: 1rem;">Comportamiento gráfico: Módulo de la Fuerza vs. Distancia</h3>
+       <h3 style="margin-top: 1rem;">Comportamiento gráfico: Módulo de la fuerza en función de la distancia · <em>F</em> = <em>f</em>(<em>r</em>)</h3>
         <div class="canvas-wrapper">
           <canvas id="canvasGraph2" width="640" height="220"></canvas>
         </div>
@@ -901,6 +936,8 @@
     <h3>1. Vigilancia Epistemológica y Evitación de Obstáculos</h3>
     <ul>
       <li><strong>Neutralidad inicial de la materia:</strong> En la naturaleza los cuerpos macroscópicos poseen carga neta nula (igual cantidad de protones y electrones). La simulación impide &ldquo;crear&rdquo; cargas de la nada; exige ejecutar un procedimiento físico (fricción, contacto o inducción-polarización) para manifestar el desequilibrio eléctrico.</li>
+      <li><strong>Frontera del sistema y conservación en la inducción con puesta a tierra:</strong> Al conectar el conductor B a Tierra, el par A + B deja de ser un sistema aislado porque intercambia electrones con Tierra. El panel explicita la carga cedida o recibida por Tierra (<em>q</em><sub>A</sub> + <em>q</em><sub>B</sub> + <em>q</em><sub>Tierra</sub> = constante) y exige desconectar Tierra antes de retirar el inductor para fijar la carga inducida.</li>
+      <li><strong>Contacto mecánico efectivo en fricción:</strong> Toda transferencia de electrones por frotamiento ocurre únicamente en la interfase de contacto físico entre ambos cuerpos (frotando A sobre B o B sobre A).</li>
       <li><strong>Distinción entre principio físico y cuenta algebraica:</strong> La Ley de Coulomb modela una interacción mutua (<span class="vec">F</span><sub>12</sub> = &minus;<span class="vec">F</span><sub>21</sub>). En el lienzo solo figuran símbolos vectoriales sin valores numéricos, reservando los módulos y unidades SI para los cuadros externos.</li>
     </ul>
 
@@ -912,7 +949,7 @@
 
     <h3>3. Sugerencia de Secuencia de Aula (90 minutos)</h3>
     <ul>
-      <li><strong>Inicio (25 min) — Pestaña 1:</strong> Partiendo de dos cuerpos neutros, experimentar los tres métodos de electrización (fricción, contacto e inducción con conexión a tierra) verificando que la suma de cargas del sistema aislado nunca varía.</li>
+      <li><strong>Inicio (25 min) — Pestaña 1:</strong> Partiendo de dos cuerpos neutros, experimentar los tres métodos de electrización (fricción bidireccional, contacto e inducción con conexión y desconexión de tierra) verificando el balance de conservación en cada frontera del sistema.</li>
       <li><strong>Desarrollo (35 min) — Pestaña 2:</strong> Cuantificar la fuerza entre cuerpos ya electrizados, analizando la proporcionalidad directa con |<em>q</em><sub>1</sub>|&middot;|<em>q</em><sub>2</sub>| y la ley del inverso del cuadrado (1/<em>r</em><sup>2</sup>).</li>
       <li><strong>Cierre y transferencia (30 min) — Pestaña 3:</strong> Evaluación autónoma de los 5 problemas integradores en escala de 0 a 10.</li>
     </ul>
@@ -1043,29 +1080,42 @@
   }
 
   // ==================== PESTAÑA 1: NEUTRALIDAD Y PROCEDIMIENTOS ====================
+  const REST_AX = 195;
+  const REST_AY = 205;
+  const REST_BX = 445;
+  const REST_BY = 205;
+
   const state1 = {
     proc: "friccion", // "friccion" | "contacto" | "induccion"
-    // Estado siempre expresado en unidades de e (positivo = defecto de e-, negativo = exceso de e-)
     nA: 0,
     nB: 0,
-    // Contacto
     inContact: false,
-    // Inducción
-    indProximity: 0, // 0 (lejos) a 100 (cerca, sin tocar)
-    indSign: -1,     // -1: inductor A negativo (-6e), +1: inductor A positivo (+6e)
-    groundedB: false,
-    // Animación
-    pulseProgress: 0,
-    pulseDir: 0,
-    // Arrastre en modo fricción
-    dragAx: 195,
-    dragAy: 205,
-    draggingA: false,
+    indProximity: 0,
+    indSign: -1,
+    groundedB: false, // true = cable a tierra conectado en este instante
+    // Animación de frotamiento y transferencia en interfase de contacto
+    rubAnimActive: false,
+    rubDir: 0,
+    rubProgress: 0,
+    rubTransferred: false,
+    contactPulse: 0,
+    // Posiciones dinámicas y arrastre bidireccional en modo fricción
+    posAx: REST_AX,
+    posAy: REST_AY,
+    posBx: REST_BX,
+    posBy: REST_BY,
+    draggingBody: null,
     rubAccum: 0
   };
 
   const canvas1 = document.getElementById("canvasTab1");
   const ctx1 = canvas1.getContext("2d");
+
+  function computeInducedChargeOnB() {
+    if (state1.indProximity < 25) return 0;
+    const mag = Math.max(1, Math.round((state1.indProximity / 100) * 4));
+    return -state1.indSign * mag;
+  }
 
   const procButtons = document.querySelectorAll(".mode-btn");
   procButtons.forEach(btn => {
@@ -1073,6 +1123,8 @@
       procButtons.forEach(b => b.classList.remove("active-mode"));
       btn.classList.add("active-mode");
       state1.proc = btn.dataset.proc;
+      state1.rubAnimActive = false;
+      state1.draggingBody = null;
 
       document.getElementById("controls-friccion").style.display = state1.proc === "friccion" ? "block" : "none";
       document.getElementById("controls-contacto").style.display = state1.proc === "contacto" ? "block" : "none";
@@ -1085,14 +1137,18 @@
         state1.nA = 0;
         state1.nB = 0;
         state1.inContact = false;
-        state1.dragAx = 195;
-        state1.dragAy = 205;
-        descEl.innerHTML = "<strong>Fricción:</strong> Al frotar dos materiales inicialmente neutros (paño A y varilla B), la energía mecánica arranca electrones de uno hacia el otro. Ambos adquieren cargas netas de igual módulo y signos opuestos (<em>q</em><sub>total</sub> = 0).";
-        capEl.textContent = "Estado inicial natural: ambos cuerpos son eléctricamente neutros (q = 0). Frota A con B usando los botones o arrastrando el Cuerpo A sobre B.";
+        state1.groundedB = false;
+        state1.posAx = REST_AX;
+        state1.posAy = REST_AY;
+        state1.posBx = REST_BX;
+        state1.posBy = REST_BY;
+        descEl.innerHTML = "<strong>Fricción:</strong> Al frotar dos materiales inicialmente neutros (paño A y varilla B), la energía mecánica en la zona de contacto arranca electrones de uno hacia el otro. Ambos adquieren cargas netas de igual módulo y signos opuestos (<em>q</em><sub>total</sub> = 0).";
+        capEl.textContent = "Estado inicial natural: ambos cuerpos son eléctricamente neutros (q = 0). Frota A con B o B con A usando los botones o arrastrando cualquiera de los dos cuerpos sobre el otro.";
       } else if (state1.proc === "contacto") {
         state1.nA = -6;
         state1.nB = 0;
         state1.inContact = false;
+        state1.groundedB = false;
         descEl.innerHTML = "<strong>Contacto directo:</strong> Se parte del Cuerpo A previamente electrizado (−6 e⁻) y el Cuerpo B en estado neutro natural (0). Al tocarse, los electrones en exceso se repelen y se reparten entre ambos conductores.";
         capEl.textContent = "Cuerpo A previamente electrizado y Cuerpo B neutro. Pulsa «Poner A y B en contacto» para observar la transferencia.";
       } else if (state1.proc === "induccion") {
@@ -1102,34 +1158,84 @@
         state1.nA = -6;
         state1.nB = 0;
         document.getElementById("slider-ind-dist").value = 0;
-        descEl.innerHTML = "<strong>Inducción y Polarización:</strong> El inductor electrizado A se acerca sin tocar al conductor neutro B. Las cargas de B se reordenan espacialmente (polarización). Si se conecta B a tierra, el intercambio de electrones con tierra deja a B con carga neta permanente.";
-        capEl.textContent = "Acerca el inductor A sin tocar al conductor B para polarizar sus cargas internas y luego prueba la conexión a tierra.";
+        descEl.innerHTML = "<strong>Inducción y Polarización:</strong> El inductor electrizado A se acerca sin tocar al conductor neutro B. Las cargas de B se reordenan espacialmente (polarización). Al conectar B a tierra, B intercambia electrones con Tierra; al desconectar tierra antes de alejar A, B conserva su nueva carga neta.";
+        capEl.textContent = "Acerca el inductor A sin tocar al conductor B, conecta B a tierra y luego desconecta tierra antes de alejar A.";
       }
       updateTab1UI();
     });
   });
 
   function updateTab1UI() {
-    let qA = state1.nA * E_CHARGE;
-    let qB = state1.nB * E_CHARGE;
-    let noteA = state1.nA === 0 ? "Neutro" : (state1.nA > 0 ? "Defecto de e⁻" : "Exceso de e⁻");
+    // Si el cable a tierra sigue conectado durante la inducción, B actualiza su equilibrio con Tierra en tiempo real
+    if (state1.proc === "induccion" && state1.groundedB) {
+      state1.nB = computeInducedChargeOnB();
+    }
+
+    const qA = state1.nA * E_CHARGE;
+    const qB = state1.nB * E_CHARGE;
+    const noteA = state1.nA === 0 ? "Neutro" : (state1.nA > 0 ? "Defecto de e⁻" : "Exceso de e⁻");
     let noteB = state1.nB === 0 ? "Neutro" : (state1.nB > 0 ? "Defecto de e⁻" : "Exceso de e⁻");
 
     if (state1.proc === "induccion" && state1.nB === 0 && state1.indProximity > 25) {
       noteB = "Neutro polarizado";
     }
 
-    const qTot = qA + qB;
+    const qPair = qA + qB;
     document.getElementById("read-qa").innerHTML = formatSci(qA, "Coulomb", noteA);
     document.getElementById("read-qb").innerHTML = formatSci(qB, "Coulomb", noteB);
-    document.getElementById("read-qtot").innerHTML = formatSci(qTot, "Coulomb", state1.proc === "induccion" && state1.groundedB ? "Sistema + Tierra" : "Conservada");
 
-    // Actualizar etiqueta de fricción
+    const btnGround = document.getElementById("btn-ground-b");
+    const noteBox = document.getElementById("conservation-note");
+
+    if (state1.proc === "induccion") {
+      if (state1.groundedB) {
+        btnGround.textContent = "Desconectar tierra (fijar carga en B)";
+        btnGround.classList.remove("btn-primary");
+        btnGround.classList.add("btn-success");
+      } else {
+        btnGround.textContent = "Conectar B a tierra";
+        btnGround.classList.remove("btn-success");
+        btnGround.classList.add("btn-primary");
+      }
+
+      const nEarth = -state1.nB; // Carga neta adquirida por Tierra respecto al estado inicial neutro
+      const qEarth = nEarth * E_CHARGE;
+
+      if (state1.groundedB || state1.nB !== 0) {
+        document.getElementById("title-qtot").innerHTML = "Suma en el par A + B (<em>q</em><sub>A</sub> + <em>q</em><sub>B</sub>)";
+        document.getElementById("read-qtot").innerHTML = formatSci(qPair, "Coulomb", "Par no aislado");
+        noteBox.className = "conservation-callout open-system";
+
+        const flowDesc = nEarth < 0
+          ? `<strong>${Math.abs(nEarth)} e⁻ pasaron desde B hacia Tierra</strong> (Tierra recibió ${formatSci(qEarth, "Coulomb")}).`
+          : `<strong>${Math.abs(nEarth)} e⁻ subieron desde Tierra hacia B</strong> (Tierra cedió ${formatSci(qEarth, "Coulomb")}).`;
+
+        const statusCable = state1.groundedB
+          ? "El cable a Tierra está <strong>conectado</strong>: el par A + B intercambia electrones con Tierra."
+          : "Tierra fue <strong>desconectada</strong>: los electrones ya no pueden regresar y la carga queda atrapada en B.";
+
+        noteBox.innerHTML =
+          `<strong>¿Por qué <em>q</em><sub>A</sub> + <em>q</em><sub>B</sub> &ne; <em>q</em><sub>A,inicial</sub>?</strong> Porque al conectar B a Tierra, el par A + B deja de estar aislado: ${flowDesc} ${statusCable}<br>` +
+          `La conservación estricta se cumple en el sistema global <strong>A + B + Tierra</strong>: <em>q</em><sub>A</sub> + <em>q</em><sub>B</sub> + <em>q</em><sub>Tierra</sub> = ${formatSci(qA + qB + qEarth, "Coulomb")}.`;
+      } else {
+        document.getElementById("title-qtot").innerHTML = "Carga neta total (<em>q</em><sub>A</sub> + <em>q</em><sub>B</sub>)";
+        document.getElementById("read-qtot").innerHTML = formatSci(qPair, "Coulomb", "Conservada");
+        noteBox.className = "conservation-callout";
+        noteBox.innerHTML =
+          `<strong>Balance de conservación de la carga:</strong> Sin conexión a Tierra, el sistema <strong>A + B</strong> permanece aislado. La polarización solo reordena electrones dentro de B sin cambiar <em>q</em><sub>B</sub> = 0, por lo que <em>q</em><sub>A</sub> + <em>q</em><sub>B</sub> permanece constante.`;
+      }
+    } else {
+      document.getElementById("title-qtot").innerHTML = "Carga neta total (<em>q</em><sub>A</sub> + <em>q</em><sub>B</sub>)";
+      document.getElementById("read-qtot").innerHTML = formatSci(qPair, "Coulomb", "Conservada");
+      noteBox.className = "conservation-callout";
+      noteBox.innerHTML =
+        `<strong>Balance de conservación de la carga:</strong> El par <strong>A + B</strong> está sobre soportes aislantes (sistema aislado). Los electrones solo pasan de un cuerpo al otro, por lo que <em>q</em><sub>A</sub> + <em>q</em><sub>B</sub> permanece constante en todo momento.`;
+    }
+
     const transferred = Math.abs(state1.nA);
     document.getElementById("lbl-fric-count").textContent =
       transferred === 0 ? "0 electrones (estado neutro)" : `${transferred} e⁻ transferidos`;
 
-    // Actualizar etiqueta de inducción
     const prox = state1.indProximity;
     document.getElementById("lbl-ind-dist").textContent =
       prox < 25 ? "Lejos (sin influencia)" : (prox < 75 ? "Cerca (polarización parcial)" : "Muy cerca (polarización intensa)");
@@ -1159,9 +1265,10 @@
     ctx1.fillStyle = bg;
     ctx1.fillRect(0, 0, W, H);
 
-    // Recinto del sistema aislado
+    // Recinto del sistema (aislado salvo cuando hay conexión a Tierra)
+    const isGroundedNow = state1.proc === "induccion" && state1.groundedB;
     ctx1.save();
-    ctx1.strokeStyle = borderCol;
+    ctx1.strokeStyle = isGroundedNow ? "#16a34a" : borderCol;
     ctx1.setLineDash([7, 5]);
     ctx1.lineWidth = 2;
     ctx1.strokeRect(24, 24, W - 48, H - 48);
@@ -1170,51 +1277,72 @@
     ctx1.fillStyle = textCol;
     ctx1.font = "600 13px 'Segoe UI', sans-serif";
     ctx1.textAlign = "left";
-    ctx1.fillText("Sistema material (estado natural neutro)", 38, 46);
+    ctx1.fillText(
+      isGroundedNow
+        ? "Sistema abierto a Tierra (A + B + Tierra conservan la carga total)"
+        : "Sistema aislado (soportes aislantes ideales)",
+      38,
+      46
+    );
 
-    let ax = 195, ay = 205;
-    let bx = 445, by = 205;
+    let ax = REST_AX, ay = REST_AY;
+    let bx = REST_BX, by = REST_BY;
     const R = 56;
 
     if (state1.proc === "friccion") {
-      ax = state1.dragAx;
-      ay = state1.dragAy;
+      ax = state1.posAx;
+      ay = state1.posAy;
+      bx = state1.posBx;
+      by = state1.posBy;
     } else if (state1.proc === "contacto" && state1.inContact) {
       ax = 320 - R;
       bx = 320 + R;
     } else if (state1.proc === "induccion") {
-      // A se acerca a B sin tocarlo
       ax = 160 + (state1.indProximity / 100) * 145;
-      bx = 445;
+      bx = REST_BX;
     }
 
     // Soportes aislantes
     ctx1.fillStyle = "#64748b";
-    ctx1.fillRect(ax - 7, ay + R, 14, H - 24 - (ay + R));
-    ctx1.fillRect(bx - 7, by + R, 14, H - 24 - (by + R));
+    if (!(state1.proc === "friccion" && (state1.draggingBody === "A" || (state1.rubAnimActive && state1.rubDir === 1)))) {
+      ctx1.fillRect(ax - 7, ay + R, 14, H - 24 - (ay + R));
+    }
+    if (!(state1.proc === "friccion" && (state1.draggingBody === "B" || (state1.rubAnimActive && state1.rubDir === -1)))) {
+      ctx1.fillRect(bx - 7, by + R, 14, H - 24 - (by + R));
+    }
 
     // Dibujo de conexión a tierra en modo inducción si está activa
     if (state1.proc === "induccion" && state1.groundedB) {
       ctx1.save();
       ctx1.strokeStyle = "#16a34a";
-      ctx1.lineWidth = 2.5;
+      ctx1.lineWidth = 2.6;
       const gx = bx + R;
       const gy = by;
       ctx1.beginPath();
       ctx1.moveTo(gx, gy);
-      ctx1.lineTo(gx + 34, gy);
-      ctx1.lineTo(gx + 34, gy + 75);
+      ctx1.lineTo(gx + 42, gy);
+      ctx1.lineTo(gx + 42, gy + 75);
       // Símbolo de tierra
-      ctx1.moveTo(gx + 20, gy + 75);
-      ctx1.lineTo(gx + 48, gy + 75);
-      ctx1.moveTo(gx + 25, gy + 82);
-      ctx1.lineTo(gx + 43, gy + 82);
-      ctx1.moveTo(gx + 30, gy + 89);
-      ctx1.lineTo(gx + 38, gy + 89);
+      ctx1.moveTo(gx + 28, gy + 75);
+      ctx1.lineTo(gx + 56, gy + 75);
+      ctx1.moveTo(gx + 33, gy + 82);
+      ctx1.lineTo(gx + 51, gy + 82);
+      ctx1.moveTo(gx + 38, gy + 89);
+      ctx1.lineTo(gx + 46, gy + 89);
       ctx1.stroke();
+
       ctx1.fillStyle = "#16a34a";
       ctx1.font = "bold 11px sans-serif";
-      ctx1.fillText("Tierra", gx + 18, gy + 104);
+      ctx1.textAlign = "center";
+      ctx1.fillText("Tierra", gx + 42, gy + 104);
+
+      // Flecha indicadora del sentido de movimiento de electrones con Tierra
+      if (state1.nB !== 0) {
+        const eArrowText = state1.nB > 0 ? "e⁻ → Tierra" : "e⁻ ← Tierra";
+        ctx1.fillStyle = "#2563eb";
+        ctx1.font = "bold 11px sans-serif";
+        ctx1.fillText(eArrowText, gx + 48, gy - 12);
+      }
       ctx1.restore();
     }
 
@@ -1255,11 +1383,9 @@
         const px = cx + col * 16;
         const py = cy + row * 22;
 
-        // Protón (en red fija)
         ctx1.fillStyle = "#dc2626";
         ctx1.fillText("+", px - 4, py);
 
-        // Electrón (se desplaza lateralmente si hay polarización por inducción)
         const ex = Math.max(cx - R + 12, Math.min(cx + R - 12, px + 5 + polarizeShift));
         ctx1.fillStyle = "#2563eb";
         ctx1.fillText("−", ex, py);
@@ -1276,21 +1402,49 @@
       }
     }
 
-    // Calcular desplazamiento de polarización en B durante inducción
     let polarShiftB = 0;
     if (state1.proc === "induccion" && state1.indProximity >= 20) {
-      // Si inductor A es negativo (indSign = -1), repele electrones de B hacia la derecha (+shift)
       polarShiftB = (-state1.indSign) * (state1.indProximity / 100) * 26;
     }
 
     drawSphereWithInternalCharges(ax, ay, state1.nA, state1.proc === "induccion" ? "Inductor A" : "Cuerpo A", 0);
     drawSphereWithInternalCharges(bx, by, state1.nB, state1.proc === "induccion" ? "Conductor B" : "Cuerpo B", polarShiftB);
 
-    // Vectores de interacción electrostática (cuando se manifiesta carga o polarización)
+    // Indicador visual de contacto mecánico y traspaso de e- en la interfase de fricción
+    const distAB = Math.hypot(bx - ax, by - ay);
+    const touchingForRub = state1.proc === "friccion" && distAB <= R * 2 + 10;
+
+    if (touchingForRub || state1.contactPulse > 0) {
+      const midX = (ax + bx) / 2;
+      const midY = (ay + by) / 2;
+      ctx1.save();
+      ctx1.strokeStyle = "#d97706";
+      ctx1.lineWidth = 2.2;
+      ctx1.setLineDash([4, 3]);
+      ctx1.beginPath();
+      ctx1.arc(midX, midY, 18 + state1.contactPulse * 8, 0, Math.PI * 2);
+      ctx1.stroke();
+
+      if (state1.contactPulse > 0) {
+        ctx1.fillStyle = "#2563eb";
+        ctx1.beginPath();
+        ctx1.arc(midX, midY, 10, 0, Math.PI * 2);
+        ctx1.fill();
+        ctx1.fillStyle = "#ffffff";
+        ctx1.font = "bold 11px sans-serif";
+        ctx1.textAlign = "center";
+        ctx1.textBaseline = "middle";
+        ctx1.fillText("e⁻", midX, midY);
+      }
+      ctx1.restore();
+    }
+
+    // Vectores de interacción electrostática (cuando los cuerpos están separados en equilibrio)
     const prod = state1.nA * state1.nB;
     const inducedAttraction = (state1.proc === "induccion" && state1.nB === 0 && state1.indProximity >= 25);
+    const isRubbingNow = state1.proc === "friccion" && (state1.rubAnimActive || state1.draggingBody !== null);
 
-    if ((prod !== 0 || inducedAttraction) && !state1.inContact) {
+    if ((prod !== 0 || inducedAttraction) && !state1.inContact && !isRubbingNow) {
       const magScale = inducedAttraction
         ? 24 + (state1.indProximity / 100) * 32
         : Math.min(82, 26 + Math.sqrt(Math.abs(prod)) * 7.5);
@@ -1315,127 +1469,206 @@
         drawVectorSymbol(ctx1, "F", "AB", bx + magScale * 0.55, by - 22, vecColor);
       }
     }
-
-    // Animación de electrón transferido
-    if (state1.pulseDir !== 0 && state1.pulseProgress < 1) {
-      const t = state1.pulseProgress;
-      const startX = state1.pulseDir === 1 ? ax : bx;
-      const endX = state1.pulseDir === 1 ? bx : ax;
-      const ex = startX + (endX - startX) * t;
-      const ey = ay - Math.sin(t * Math.PI) * 65;
-
-      ctx1.beginPath();
-      ctx1.arc(ex, ey, 10, 0, Math.PI * 2);
-      ctx1.fillStyle = "#2563eb";
-      ctx1.fill();
-      ctx1.fillStyle = "#ffffff";
-      ctx1.font = "bold 11px sans-serif";
-      ctx1.textAlign = "center";
-      ctx1.textBaseline = "middle";
-      ctx1.fillText("e⁻", ex, ey);
-    }
   }
 
-  function animateElectronTransfer(dir) {
-    state1.pulseDir = dir;
-    state1.pulseProgress = 0;
+  // Simulación física animada del acercamiento, frotamiento en contacto y retorno al pulsar los botones
+  function startButtonRubAnimation(dir) {
+    if (state1.rubAnimActive) return;
+    if (dir === 1 && !(state1.nA < 8 && state1.nB > -8)) return;
+    if (dir === -1 && !(state1.nB < 8 && state1.nA > -8)) return;
+
+    state1.rubAnimActive = true;
+    state1.rubDir = dir;
+    state1.rubProgress = 0;
+    state1.rubTransferred = false;
+
+    const btnAB = document.getElementById("btn-rub-ab");
+    const btnBA = document.getElementById("btn-rub-ba");
+    btnAB.disabled = true;
+    btnBA.disabled = true;
+
+    const R = 56;
+    const contactDist = R * 2;
+
     function step() {
-      state1.pulseProgress += 0.055;
+      state1.rubProgress += 0.024;
+      const t = state1.rubProgress;
+
+      if (t < 0.30) {
+        const u = t / 0.30;
+        const ease = 1 - Math.pow(1 - u, 2);
+        if (dir === 1) {
+          state1.posAx = REST_AX + (REST_BX - contactDist - REST_AX) * ease;
+          state1.posAy = REST_AY;
+        } else {
+          state1.posBx = REST_BX + (REST_AX + contactDist - REST_BX) * ease;
+          state1.posBy = REST_BY;
+        }
+      } else if (t < 0.72) {
+        const u = (t - 0.30) / 0.42;
+        const rubOffsetY = Math.sin(u * Math.PI * 4) * 26;
+        if (dir === 1) {
+          state1.posAx = REST_BX - contactDist + 4;
+          state1.posAy = REST_AY + rubOffsetY;
+        } else {
+          state1.posBx = REST_AX + contactDist - 4;
+          state1.posBy = REST_BY + rubOffsetY;
+        }
+
+        if (!state1.rubTransferred && u >= 0.45) {
+          state1.rubTransferred = true;
+          state1.contactPulse = 1.0;
+          if (dir === 1) {
+            state1.nA += 1;
+            state1.nB -= 1;
+          } else {
+            state1.nB += 1;
+            state1.nA -= 1;
+          }
+          updateTab1UI();
+        }
+      } else if (t < 1.0) {
+        const u = (t - 0.72) / 0.28;
+        const ease = 1 - Math.pow(1 - u, 2);
+        if (dir === 1) {
+          state1.posAx = (REST_BX - contactDist) + (REST_AX - (REST_BX - contactDist)) * ease;
+          state1.posAy = REST_AY;
+        } else {
+          state1.posBx = (REST_AX + contactDist) + (REST_BX - (REST_AX + contactDist)) * ease;
+          state1.posBy = REST_BY;
+        }
+      }
+
+      if (state1.contactPulse > 0) {
+        state1.contactPulse = Math.max(0, state1.contactPulse - 0.04);
+      }
+
       drawTab1();
-      if (state1.pulseProgress < 1) {
+
+      if (t < 1.0) {
         requestAnimationFrame(step);
       } else {
-        state1.pulseDir = 0;
-        drawTab1();
+        state1.posAx = REST_AX;
+        state1.posAy = REST_AY;
+        state1.posBx = REST_BX;
+        state1.posBy = REST_BY;
+        state1.rubAnimActive = false;
+        state1.contactPulse = 0;
+        btnAB.disabled = false;
+        btnBA.disabled = false;
+        updateTab1UI();
       }
     }
+
     requestAnimationFrame(step);
   }
 
   // Controles Modo 1: Fricción
   document.getElementById("btn-rub-ab").addEventListener("click", () => {
-    if (state1.nA < 8 && state1.nB > -8) {
-      state1.nA += 1;
-      state1.nB -= 1;
-      updateTab1UI();
-      animateElectronTransfer(1);
-    }
+    startButtonRubAnimation(1);
   });
 
   document.getElementById("btn-rub-ba").addEventListener("click", () => {
-    if (state1.nB < 8 && state1.nA > -8) {
-      state1.nB += 1;
-      state1.nA -= 1;
-      updateTab1UI();
-      animateElectronTransfer(-1);
-    }
+    startButtonRubAnimation(-1);
   });
 
   document.getElementById("btn-reset-neutro-1").addEventListener("click", () => {
+    state1.rubAnimActive = false;
     state1.nA = 0;
     state1.nB = 0;
-    state1.dragAx = 195;
-    state1.dragAy = 205;
+    state1.posAx = REST_AX;
+    state1.posAy = REST_AY;
+    state1.posBx = REST_BX;
+    state1.posBy = REST_BY;
+    state1.contactPulse = 0;
+    document.getElementById("btn-rub-ab").disabled = false;
+    document.getElementById("btn-rub-ba").disabled = false;
     updateTab1UI();
   });
 
-  // Arrastre interactivo para frotar A contra B
+  // Arrastre interactivo bidireccional para frotar A contra B o B contra A
   function startDrag1(cx, cy) {
-    if (state1.proc !== "friccion") return;
+    if (state1.proc !== "friccion" || state1.rubAnimActive) return;
     const rect = canvas1.getBoundingClientRect();
     const mx = (cx - rect.left) * (canvas1.width / rect.width);
     const my = (cy - rect.top) * (canvas1.height / rect.height);
-    if (Math.hypot(mx - state1.dragAx, my - state1.dragAy) < 60) {
-      state1.draggingA = true;
+
+    if (Math.hypot(mx - state1.posAx, my - state1.posAy) < 60) {
+      state1.draggingBody = "A";
+      state1.rubAccum = 0;
+    } else if (Math.hypot(mx - state1.posBx, my - state1.posBy) < 60) {
+      state1.draggingBody = "B";
+      state1.rubAccum = 0;
     }
   }
 
   function moveDrag1(cx, cy) {
-    if (!state1.draggingA || state1.proc !== "friccion") return;
+    if (!state1.draggingBody || state1.proc !== "friccion") return;
     const rect = canvas1.getBoundingClientRect();
-    const mx = Math.max(90, Math.min(540, (cx - rect.left) * (canvas1.width / rect.width)));
+    const mx = Math.max(85, Math.min(555, (cx - rect.left) * (canvas1.width / rect.width)));
     const my = Math.max(95, Math.min(310, (cy - rect.top) * (canvas1.height / rect.height)));
-    const prevX = state1.dragAx;
-    state1.dragAx = mx;
-    state1.dragAy = my;
 
-    // Si hay contacto de frotamiento con B (445, 205)
-    if (Math.hypot(mx - 445, my - 205) < 115) {
-      state1.rubAccum += Math.abs(mx - prevX);
-      if (state1.rubAccum > 45 && state1.nA < 8 && state1.nB > -8) {
-        state1.rubAccum = 0;
-        state1.nA += 1;
-        state1.nB -= 1;
-        animateElectronTransfer(1);
+    if (state1.draggingBody === "A") {
+      const dx = mx - state1.posAx;
+      const dy = my - state1.posAy;
+      state1.posAx = mx;
+      state1.posAy = my;
+
+      if (Math.hypot(mx - state1.posBx, my - state1.posBy) <= 118) {
+        state1.rubAccum += Math.hypot(dx, dy);
+        if (state1.rubAccum > 52 && state1.nA < 8 && state1.nB > -8) {
+          state1.rubAccum = 0;
+          state1.nA += 1;
+          state1.nB -= 1;
+          state1.contactPulse = 1.0;
+        }
       }
+    } else if (state1.draggingBody === "B") {
+      const dx = mx - state1.posBx;
+      const dy = my - state1.posBy;
+      state1.posBx = mx;
+      state1.posBy = my;
+
+      if (Math.hypot(mx - state1.posAx, my - state1.posAy) <= 118) {
+        state1.rubAccum += Math.hypot(dx, dy);
+        if (state1.rubAccum > 52 && state1.nB < 8 && state1.nA > -8) {
+          state1.rubAccum = 0;
+          state1.nB += 1;
+          state1.nA -= 1;
+          state1.contactPulse = 1.0;
+        }
+      }
+    }
+
+    if (state1.contactPulse > 0) {
+      state1.contactPulse = Math.max(0, state1.contactPulse - 0.08);
     }
     updateTab1UI();
   }
 
+  function endDrag1() {
+    if (state1.draggingBody) {
+      state1.draggingBody = null;
+      state1.posAx = REST_AX;
+      state1.posAy = REST_AY;
+      state1.posBx = REST_BX;
+      state1.posBy = REST_BY;
+      state1.contactPulse = 0;
+      updateTab1UI();
+    }
+  }
+
   canvas1.addEventListener("mousedown", e => startDrag1(e.clientX, e.clientY));
   window.addEventListener("mousemove", e => moveDrag1(e.clientX, e.clientY));
-  window.addEventListener("mouseup", () => {
-    if (state1.draggingA) {
-      state1.draggingA = false;
-      state1.dragAx = 195;
-      state1.dragAy = 205;
-      drawTab1();
-    }
-  });
+  window.addEventListener("mouseup", endDrag1);
+
   canvas1.addEventListener("touchstart", e => {
     if (e.touches.length > 0) startDrag1(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
   window.addEventListener("touchmove", e => {
-    if (state1.draggingA && e.touches.length > 0) moveDrag1(e.touches[0].clientX, e.touches[0].clientY);
+    if (state1.draggingBody && e.touches.length > 0) moveDrag1(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
-  window.addEventListener("touchend", () => {
-    if (state1.draggingA) {
-      state1.draggingA = false;
-      state1.dragAx = 195;
-      state1.dragAy = 205;
-      drawTab1();
-    }
-  });
+  window.addEventListener("touchend", endDrag1);
 
   // Controles Modo 2: Contacto
   document.getElementById("btn-prep-contact").addEventListener("click", () => {
@@ -1475,15 +1708,17 @@
   });
 
   document.getElementById("btn-ground-b").addEventListener("click", () => {
-    if (state1.indProximity < 25) {
-      alert("Acerca primero el inductor A al conductor B para producir polarización antes de conectar a tierra.");
-      return;
+    if (!state1.groundedB) {
+      if (state1.indProximity < 25) {
+        alert("Acerca primero el inductor A al conductor B para producir polarización antes de conectar a tierra.");
+        return;
+      }
+      state1.groundedB = true;
+      state1.nB = computeInducedChargeOnB();
+    } else {
+      // Desconectar tierra: la carga inducida queda atrapada en B
+      state1.groundedB = false;
     }
-    state1.groundedB = true;
-    // Si inductor A es negativo (indSign = -1), repele electrones de B hacia tierra -> B queda positivo (+3)
-    // Si inductor A es positivo (indSign = +1), atrae electrones desde tierra -> B queda negativo (-3)
-    const mag = Math.max(1, Math.round((state1.indProximity / 100) * 4));
-    state1.nB = -state1.indSign * mag;
     updateTab1UI();
   });
 
@@ -1889,14 +2124,14 @@
       explanation: "Al poner en contacto dos conductores idénticos, la carga neta total (−6e + 0 = −6e) se distribuye por igual entre ambos (−3e en cada esfera), manifestando ahora una fuerza de repulsión mutua al separarlos."
     },
     {
-      q: "4. En el modo «3. Inducción y Polarización», acerca el inductor negativo A al conductor neutro B sin tocarlo. ¿Por qué aparece una fuerza de atracción aunque B siga teniendo carga neta nula?",
+      q: "4. En el modo «3. Inducción y Polarización», acercas el inductor negativo A al conductor neutro B, conectas B a tierra y luego desconectas tierra antes de alejar A. ¿Cómo se explica la conservación de la carga?",
       options: [
-        "Porque los electrones libres de B son repelidos hacia el extremo lejano, dejando el lado cercano a A con déficit de electrones (zona positiva más próxima al inductor).",
-        "Porque el inductor A transfiere protones a través del aire hacia B.",
-        "Porque la gravedad entre ambas esferas aumenta al acercarlas."
+        "Electrones de B fueron repelidos hacia Tierra; la carga total se conserva considerando el sistema completo A + B + Tierra.",
+        "Se crearon cargas positivas nuevas dentro de B al tocar el cable.",
+        "B quedó con exactamente la misma carga negativa que el inductor A."
       ],
       correct: 0,
-      explanation: "La polarización redistribuye las cargas dentro del conductor neutro B sin cambiar su carga neta. Como las cargas positivas quedan más cerca del inductor negativo que los electrones repelidos, la atracción supera a la repulsión."
+      explanation: "Al conectar B a Tierra, el par A + B deja de estar aislado porque electrones migran hacia Tierra. Si sumamos la carga de A, la de B y la recibida por Tierra, la carga total del universo se conserva."
     }
   ];
 
