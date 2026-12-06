@@ -585,6 +585,104 @@
       border-radius: 2px;
     }
 
+    /* Módulo evaluacion-simulador (visible solo con ?tarea=... en URL) */
+    .eval-closure-card {
+      margin-top: 1.5rem;
+      background-color: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      box-shadow: var(--shadow);
+    }
+
+    .eval-closure-card h3 {
+      color: var(--primary);
+      font-size: 1.1rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .eval-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.85rem;
+    }
+
+    .eval-tag {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: 6px;
+      padding: 0.2rem 0.6rem;
+      font-weight: 700;
+    }
+
+    .eval-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .eval-input-row input[type="text"] {
+      flex: 1 1 240px;
+      min-height: 44px;
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .eval-receipt-box {
+      margin-top: 1rem;
+      background-color: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      display: none;
+    }
+
+    .eval-receipt-box.show {
+      display: block;
+    }
+
+    .eval-status-msg {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+    }
+
+    .eval-status-msg.ok {
+      background-color: var(--success-soft);
+      border: 1px solid var(--success);
+      color: var(--text);
+    }
+
+    .eval-status-msg.fallback {
+      background-color: var(--warning-soft);
+      border: 1px solid var(--warning);
+      color: var(--text);
+    }
+
+    .eval-receipt-pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
     /* Modal Guía Docente */
     .modal-backdrop {
       display: none;
@@ -747,9 +845,9 @@
             <span>Polarización e Inducción electrostática (sin contacto)</span>
           </div>
           <p style="font-size:0.86rem; margin-bottom:0.45rem;">
-            1. Acerca el inductor A al conductor neutro B (polarización).<br>
-            2. Pulsa <strong>Conectar B a tierra</strong> para permitir el intercambio de electrones con Tierra.<br>
-            3. Pulsa <strong>Desconectar tierra</strong> antes de alejar A para dejar B con carga neta permanente.
+1. Acerca el inductor A al conductor neutro B (polarización).<br>
+2. Pulsa <strong>Conectar B a tierra</strong> para permitir el intercambio de electrones con Tierra.<br>
+3. Pulsa <strong>Desconectar tierra</strong> antes de alejar A para dejar B con carga neta permanente.
           </p>
           <div class="control-label">
             <span>Separación entre inductor A y conductor B</span>
@@ -922,6 +1020,32 @@
       </div>
       <div id="quiz-container-tab3"></div>
     </div>
+
+    <!-- Módulo evaluacion-simulador: se activa únicamente si la URL incluye ?tarea=... -->
+    <div class="eval-closure-card" id="eval-closure-panel" style="display:none;" aria-live="polite">
+      <h3>Cierre y Registro de Evaluación (Pestaña Final)</h3>
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.65rem;">
+        Completa tu nombre para registrar el resultado de esta actividad, obtener tu comprobante para CREA y descargar tu reporte en PNG con las consignas y tus respuestas.
+      </p>
+      <div class="eval-meta-strip">
+        <span class="eval-tag" id="eval-badge-tarea">Tarea: —</span>
+        <span class="eval-tag" id="eval-badge-grupo">Grupo: —</span>
+        <span class="eval-tag" id="eval-badge-progress">Respondidas: 0 / 5</span>
+      </div>
+      <div class="eval-input-row">
+        <input type="text" id="eval-student-name" placeholder="Nombre y apellido del estudiante" autocomplete="name" />
+        <button type="button" class="btn-primary" id="btn-eval-submit">Registrar y generar comprobante</button>
+      </div>
+
+      <div class="eval-receipt-box" id="eval-receipt-box">
+        <div class="eval-status-msg" id="eval-status-msg"></div>
+        <pre class="eval-receipt-pre" id="eval-receipt-text"></pre>
+        <div class="btn-row">
+          <button type="button" class="btn-success" id="btn-eval-copy">Copiar comprobante para CREA</button>
+          <button type="button" class="btn-primary" id="btn-eval-png">Descargar reporte (.png)</button>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -963,6 +1087,18 @@
   // ==================== CONSTANTES FÍSICAS SI ====================
   const E_CHARGE = 1.60e-19; // Coulomb
   const K_COULOMB = 8.99e9;  // N·m²/C²
+
+  // ==================== CONFIGURACIÓN HABILIDAD evaluacion-simulador ====================
+  const EVAL_CONFIG = {
+    endpointUrl: "", // Pegar aquí URL de Web App (Google Apps Script) cuando se conecte planilla
+    secretSalt: "IPOLL-EMS-COULOMB-2026",
+    maxScore: 10
+  };
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const evalTaskId = (urlParams.get("tarea") || "").trim();
+  const evalGroupId = (urlParams.get("grupo") || "General").trim();
+  const isEvalMode = evalTaskId.length > 0;
 
   // ==================== GESTIÓN DE TEMA Y PESTAÑAS ====================
   const htmlEl = document.documentElement;
@@ -1092,14 +1228,12 @@
     inContact: false,
     indProximity: 0,
     indSign: -1,
-    groundedB: false, // true = cable a tierra conectado en este instante
-    // Animación de frotamiento y transferencia en interfase de contacto
+    groundedB: false,
     rubAnimActive: false,
     rubDir: 0,
     rubProgress: 0,
     rubTransferred: false,
     contactPulse: 0,
-    // Posiciones dinámicas y arrastre bidireccional en modo fricción
     posAx: REST_AX,
     posAy: REST_AY,
     posBx: REST_BX,
@@ -2214,15 +2348,46 @@
     }
   ];
 
-  function renderQuiz(containerId, scoreId, questions) {
+  // Registro detallado de respuestas en Pestaña 3 (última pestaña de evaluación)
+  const tab3AttemptState = {
+    answeredCount: 0,
+    correctCount: 0,
+    responses: [],
+    lastPayload: null
+  };
+
+  function refreshTab3EvalBadge() {
+    if (!isEvalMode) return;
+    const badge = document.getElementById("eval-badge-progress");
+    if (badge) {
+      badge.textContent = `Respondidas: ${tab3AttemptState.answeredCount} / ${questionsTab3.length}`;
+    }
+  }
+
+  function renderQuiz(containerId, scoreId, questions, isFinalEvalTab = false) {
     const container = document.getElementById(containerId);
     const scorePill = document.getElementById(scoreId);
     container.innerHTML = "";
     let correctCount = 0;
 
+    if (isFinalEvalTab) {
+      tab3AttemptState.answeredCount = 0;
+      tab3AttemptState.correctCount = 0;
+      tab3AttemptState.responses = questions.map((qItem, i) => ({
+        index: i + 1,
+        question: qItem.q,
+        selectedOption: null,
+        isCorrect: false
+      }));
+    }
+
     function updateScore() {
       const score10 = (correctCount / questions.length) * 10;
       scorePill.textContent = `Puntaje: ${score10.toFixed(1).replace(".", ",")} / 10`;
+      if (isFinalEvalTab) {
+        tab3AttemptState.correctCount = correctCount;
+        refreshTab3EvalBadge();
+      }
     }
     updateScore();
 
@@ -2262,6 +2427,16 @@
             fbBox.className = "feedback-box show err";
             fbBox.innerHTML = `<strong>Revisa el concepto:</strong> ${item.explanation}`;
           }
+
+          if (isFinalEvalTab) {
+            tab3AttemptState.answeredCount++;
+            tab3AttemptState.responses[idx] = {
+              index: idx + 1,
+              question: item.q,
+              selectedOption: optText,
+              isCorrect: isOk
+            };
+          }
           updateScore();
         });
 
@@ -2281,16 +2456,248 @@
     });
   }
 
+  // ==================== MÓDULO evaluacion-simulador ====================
+  function computeVerificationCode(studentName, scoreStr) {
+    const raw = `${evalTaskId}|${evalGroupId}|${studentName}|${scoreStr}|${EVAL_CONFIG.secretSalt}`;
+    let hash = 2166136261;
+    for (let i = 0; i < raw.length; i++) {
+      hash ^= raw.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    const hex = (hash >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 6);
+    return `${evalTaskId.slice(0, 8).toUpperCase()}-${hex}`;
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const words = String(text).split(/\s+/);
+    const lines = [];
+    let current = "";
+    for (let i = 0; i < words.length; i++) {
+      const candidate = current ? `${current} ${words[i]}` : words[i];
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate;
+      } else {
+        if (current) lines.push(current);
+        current = words[i];
+      }
+    }
+    if (current) lines.push(current);
+    return lines.length ? lines : [""];
+  }
+
+  function downloadPngReport(payload) {
+    const width = 920;
+    const margin = 44;
+    const contentW = width - margin * 2;
+
+    const measureCanvas = document.createElement("canvas");
+    const mCtx = measureCanvas.getContext("2d");
+    mCtx.font = "15px 'Segoe UI', sans-serif";
+
+    const itemBlocks = payload.responses.map(r => {
+      const qLines = wrapCanvasText(mCtx, `Consigna ${r.index}: ${r.question}`, contentW - 24);
+      const ansStr = r.selectedOption ? r.selectedOption : "Sin responder";
+      const aLines = wrapCanvasText(mCtx, `Respuesta personal: ${ansStr}`, contentW - 24);
+      const statusStr = r.selectedOption
+        ? (r.isCorrect ? "Resultado: Correcta" : "Resultado: A revisar")
+        : "Resultado: Pendiente";
+      const blockH = 18 + qLines.length * 21 + aLines.length * 21 + 24;
+      return { qLines, aLines, statusStr, blockH };
+    });
+
+    const headerH = 165;
+    const itemsH = itemBlocks.reduce((acc, b) => acc + b.blockH + 12, 0);
+    const totalH = headerH + itemsH + 48;
+
+    const outCanvas = document.createElement("canvas");
+    outCanvas.width = width;
+    outCanvas.height = totalH;
+    const ctx = outCanvas.getContext("2d");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, width, totalH);
+
+    ctx.fillStyle = "#1d4ed8";
+    ctx.fillRect(0, 0, width, 10);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 22px 'Segoe UI', sans-serif";
+    ctx.fillText("Reporte de Evaluación · Cargas Eléctricas y Ley de Coulomb", margin, 42);
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "14px 'Segoe UI', sans-serif";
+    ctx.fillText(
+      `Estudiante: ${payload.studentName}   |   Grupo: ${payload.groupId}   |   Tarea: ${payload.taskId}`,
+      margin,
+      72
+    );
+    ctx.fillText(
+      `Calificación: ${payload.scoreFormatted} / 10   |   Código: ${payload.verificationCode}   |   Fecha: ${payload.timestamp}`,
+      margin,
+      96
+    );
+
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(margin, 118);
+    ctx.lineTo(width - margin, 118);
+    ctx.stroke();
+
+    let cursorY = 140;
+    itemBlocks.forEach(blk => {
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(margin, cursorY, contentW, blk.blockH);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(margin, cursorY, contentW, blk.blockH);
+
+      let ty = cursorY + 22;
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 15px 'Segoe UI', sans-serif";
+      blk.qLines.forEach(line => {
+        ctx.fillText(line, margin + 12, ty);
+        ty += 21;
+      });
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "15px 'Segoe UI', sans-serif";
+      blk.aLines.forEach(line => {
+        ctx.fillText(line, margin + 12, ty);
+        ty += 21;
+      });
+
+      ctx.fillStyle = "#0d9488";
+      ctx.font = "bold 13px 'Segoe UI', sans-serif";
+      ctx.fillText(blk.statusStr, margin + 12, ty + 2);
+
+      cursorY += blk.blockH + 12;
+    });
+
+    const safeStudent = payload.studentName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/gi, "_")
+      .replace(/^_+|_+$/g, "") || "estudiante";
+    const fileName = `reporte_${payload.taskId}_${safeStudent}.png`;
+
+    const link = document.createElement("a");
+    link.download = fileName;
+    link.href = outCanvas.toDataURL("image/png");
+    link.click();
+  }
+
+  function initEvaluationModule() {
+    if (!isEvalMode) return;
+
+    const panel = document.getElementById("eval-closure-panel");
+    panel.style.display = "block";
+    document.getElementById("eval-badge-tarea").textContent = `Tarea: ${evalTaskId}`;
+    document.getElementById("eval-badge-grupo").textContent = `Grupo: ${evalGroupId}`;
+    refreshTab3EvalBadge();
+
+    const btnSubmit = document.getElementById("btn-eval-submit");
+    const inputName = document.getElementById("eval-student-name");
+    const receiptBox = document.getElementById("eval-receipt-box");
+    const statusMsg = document.getElementById("eval-status-msg");
+    const receiptText = document.getElementById("eval-receipt-text");
+
+    btnSubmit.addEventListener("click", async () => {
+      const studentName = inputName.value.trim();
+      if (!studentName) {
+        alert("Por favor, escribe tu nombre y apellido antes de generar el comprobante.");
+        inputName.focus();
+        return;
+      }
+
+      const score10 = (tab3AttemptState.correctCount / questionsTab3.length) * EVAL_CONFIG.maxScore;
+      const scoreFormatted = score10.toFixed(1).replace(".", ",");
+      const verificationCode = computeVerificationCode(studentName, scoreFormatted);
+      const timestamp = new Date().toLocaleString("es-UY");
+
+      const payload = {
+        taskId: evalTaskId,
+        groupId: evalGroupId,
+        studentName,
+        score: Number(score10.toFixed(1)),
+        scoreFormatted,
+        correctCount: tab3AttemptState.correctCount,
+        totalQuestions: questionsTab3.length,
+        verificationCode,
+        timestamp,
+        responses: tab3AttemptState.responses.map(r => ({ ...r }))
+      };
+      tab3AttemptState.lastPayload = payload;
+
+      let sentToSheet = false;
+      if (EVAL_CONFIG.endpointUrl) {
+        try {
+          await fetch(EVAL_CONFIG.endpointUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          sentToSheet = true;
+        } catch (err) {
+          sentToSheet = false;
+        }
+      }
+
+      receiptBox.classList.add("show");
+      if (sentToSheet) {
+        statusMsg.className = "eval-status-msg ok";
+        statusMsg.textContent = "Envío automático realizado a la planilla. Copia también este comprobante en la tarea de CREA como respaldo.";
+      } else {
+        statusMsg.className = "eval-status-msg fallback";
+        statusMsg.textContent = "Modo respaldo activo (sin endpoint de planilla configurado o sin conexión). Copia este comprobante y pégalo en la tarea de CREA.";
+      }
+
+      receiptText.textContent = [
+        `ACTIVIDAD: ${payload.taskId} | GRUPO: ${payload.groupId}`,
+        `ESTUDIANTE: ${payload.studentName}`,
+        `CALIFICACIÓN: ${payload.scoreFormatted} / 10 (${payload.correctCount}/${payload.totalQuestions} correctas)`,
+        `CÓDIGO DE CIERRE: ${payload.verificationCode}`,
+        `FECHA/HORA: ${payload.timestamp}`
+      ].join("\n");
+    });
+
+    document.getElementById("btn-eval-copy").addEventListener("click", async () => {
+      const txt = receiptText.textContent;
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        alert("Comprobante copiado al portapapeles para pegar en CREA.");
+      } catch (e) {
+        const temp = document.createElement("textarea");
+        temp.value = txt;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        alert("Comprobante copiado para pegar en CREA.");
+      }
+    });
+
+    document.getElementById("btn-eval-png").addEventListener("click", () => {
+      if (!tab3AttemptState.lastPayload) return;
+      downloadPngReport(tab3AttemptState.lastPayload);
+    });
+  }
+
   document.getElementById("btn-reset-quiz3").addEventListener("click", () => {
-    renderQuiz("quiz-container-tab3", "score-tab3", questionsTab3);
+    renderQuiz("quiz-container-tab3", "score-tab3", questionsTab3, true);
+    const receiptBox = document.getElementById("eval-receipt-box");
+    if (receiptBox) receiptBox.classList.remove("show");
+    tab3AttemptState.lastPayload = null;
   });
 
   // Inicialización general (parte estrictamente desde neutralidad qA = 0, qB = 0)
   updateTab1UI();
   updateTab2UI();
-  renderQuiz("quiz-container-tab1", "score-tab1", questionsTab1);
-  renderQuiz("quiz-container-tab2", "score-tab2", questionsTab2);
-  renderQuiz("quiz-container-tab3", "score-tab3", questionsTab3);
+  renderQuiz("quiz-container-tab1", "score-tab1", questionsTab1, false);
+  renderQuiz("quiz-container-tab2", "score-tab2", questionsTab2, false);
+  renderQuiz("quiz-container-tab3", "score-tab3", questionsTab3, true);
+  initEvaluationModule();
 })();
 </script>
 </body>
