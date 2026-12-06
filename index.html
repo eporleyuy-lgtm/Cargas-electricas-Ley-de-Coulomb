@@ -807,7 +807,7 @@
 
     <div class="sim-layout">
       <div class="card">
-        <h2>Interacción Electrostática y Gráfica <em>F</em>(<em>r</em>)</h2>
+        <h2>Interacción Electrostática y Gráfica <em>F</em> = <em>f</em>(<em>r</em>)</h2>
         <div class="canvas-wrapper">
           <canvas id="canvasTab2" width="640" height="330"></canvas>
         </div>
@@ -815,7 +815,7 @@
           Arrastra las cargas <em>q</em><sub>1</sub> o <em>q</em><sub>2</sub> directamente sobre el lienzo o ajusta los controles. En el dibujo solo se indican símbolos (<span class="vec">F</span><sub>12</sub>, <span class="vec">F</span><sub>21</sub>, <em>r</em>); las magnitudes se muestran en el panel numérico.
         </p>
 
-       <h3 style="margin-top: 1rem;">Comportamiento gráfico: Módulo de la fuerza en función de la distancia · <em>F</em> = <em>f</em>(<em>r</em>)</h3>
+        <h3 style="margin-top: 1rem;">Comportamiento gráfico: Módulo de la fuerza en función de la distancia · <em>F</em> = <em>f</em>(<em>r</em>)</h3>
         <div class="canvas-wrapper">
           <canvas id="canvasGraph2" width="640" height="220"></canvas>
         </div>
@@ -862,7 +862,7 @@
 
         <div class="readout-grid">
           <div class="readout-box">
-            <div class="readout-title">Módulo |<span class="vec">F</span><sub>12</sub>| = |<span class="vec">F</span><sub>21</sub>|</div>
+            <div class="readout-title">Módulo <em>F</em><sub>12</sub> = <em>F</em><sub>21</sub></div>
             <div class="readout-value" id="read-f-mod">2,40 Newton</div>
           </div>
           <div class="readout-box">
@@ -884,7 +884,7 @@
           <div class="scaffold-box">
             <h4>📓 En el cuaderno</h4>
             <p>1. Planteo de la Ley de Coulomb para el módulo:</p>
-            <p style="margin: 0.3rem 0; font-weight: 700;">|F| = k &middot; |q<sub>1</sub>| &middot; |q<sub>2</sub>| / r<sup>2</sup></p>
+            <p style="margin: 0.3rem 0; font-weight: 700;"><em>F</em> = <em>k</em> &middot; |<em>q</em><sub>1</sub>| &middot; |<em>q</em><sub>2</sub>| / <em>r</em><sup>2</sup></p>
             <p id="notebook-sub">2. Sustitución en unidades SI:<br><em>k</em> = 8,99 &times; 10<sup>9</sup> N&middot;m<sup>2</sup>/C<sup>2</sup></p>
           </div>
           <div class="scaffold-box">
@@ -1166,7 +1166,6 @@
   });
 
   function updateTab1UI() {
-    // Si el cable a tierra sigue conectado durante la inducción, B actualiza su equilibrio con Tierra en tiempo real
     if (state1.proc === "induccion" && state1.groundedB) {
       state1.nB = computeInducedChargeOnB();
     }
@@ -1198,7 +1197,7 @@
         btnGround.classList.add("btn-primary");
       }
 
-      const nEarth = -state1.nB; // Carga neta adquirida por Tierra respecto al estado inicial neutro
+      const nEarth = -state1.nB;
       const qEarth = nEarth * E_CHARGE;
 
       if (state1.groundedB || state1.nB !== 0) {
@@ -1265,7 +1264,6 @@
     ctx1.fillStyle = bg;
     ctx1.fillRect(0, 0, W, H);
 
-    // Recinto del sistema (aislado salvo cuando hay conexión a Tierra)
     const isGroundedNow = state1.proc === "induccion" && state1.groundedB;
     ctx1.save();
     ctx1.strokeStyle = isGroundedNow ? "#16a34a" : borderCol;
@@ -1302,7 +1300,6 @@
       bx = REST_BX;
     }
 
-    // Soportes aislantes
     ctx1.fillStyle = "#64748b";
     if (!(state1.proc === "friccion" && (state1.draggingBody === "A" || (state1.rubAnimActive && state1.rubDir === 1)))) {
       ctx1.fillRect(ax - 7, ay + R, 14, H - 24 - (ay + R));
@@ -1311,7 +1308,6 @@
       ctx1.fillRect(bx - 7, by + R, 14, H - 24 - (by + R));
     }
 
-    // Dibujo de conexión a tierra en modo inducción si está activa
     if (state1.proc === "induccion" && state1.groundedB) {
       ctx1.save();
       ctx1.strokeStyle = "#16a34a";
@@ -1322,7 +1318,6 @@
       ctx1.moveTo(gx, gy);
       ctx1.lineTo(gx + 42, gy);
       ctx1.lineTo(gx + 42, gy + 75);
-      // Símbolo de tierra
       ctx1.moveTo(gx + 28, gy + 75);
       ctx1.lineTo(gx + 56, gy + 75);
       ctx1.moveTo(gx + 33, gy + 82);
@@ -1336,7 +1331,6 @@
       ctx1.textAlign = "center";
       ctx1.fillText("Tierra", gx + 42, gy + 104);
 
-      // Flecha indicadora del sentido de movimiento de electrones con Tierra
       if (state1.nB !== 0) {
         const eArrowText = state1.nB > 0 ? "e⁻ → Tierra" : "e⁻ ← Tierra";
         ctx1.fillStyle = "#2563eb";
@@ -1365,13 +1359,11 @@
       ctx1.strokeStyle = stroke;
       ctx1.stroke();
 
-      // Etiqueta simbólica externa
       ctx1.fillStyle = textCol;
       ctx1.font = "bold 15px 'Segoe UI', sans-serif";
       ctx1.textAlign = "center";
       ctx1.fillText(label, cx, cy - R - 16);
 
-      // 6 pares de cargas internas base (+ fijos en red cristalina, - móviles en conductores)
       const basePairs = 6;
       ctx1.font = "bold 14px monospace";
       ctx1.textAlign = "center";
@@ -1391,7 +1383,6 @@
         ctx1.fillText("−", ex, py);
       }
 
-      // Cargas netas en exceso o defecto en la periferia
       const count = Math.abs(nVal);
       for (let j = 0; j < count; j++) {
         const ang = (j / Math.max(1, count)) * Math.PI * 2 - Math.PI / 2;
@@ -1410,7 +1401,6 @@
     drawSphereWithInternalCharges(ax, ay, state1.nA, state1.proc === "induccion" ? "Inductor A" : "Cuerpo A", 0);
     drawSphereWithInternalCharges(bx, by, state1.nB, state1.proc === "induccion" ? "Conductor B" : "Cuerpo B", polarShiftB);
 
-    // Indicador visual de contacto mecánico y traspaso de e- en la interfase de fricción
     const distAB = Math.hypot(bx - ax, by - ay);
     const touchingForRub = state1.proc === "friccion" && distAB <= R * 2 + 10;
 
@@ -1439,7 +1429,6 @@
       ctx1.restore();
     }
 
-    // Vectores de interacción electrostática (cuando los cuerpos están separados en equilibrio)
     const prod = state1.nA * state1.nB;
     const inducedAttraction = (state1.proc === "induccion" && state1.nB === 0 && state1.indProximity >= 25);
     const isRubbingNow = state1.proc === "friccion" && (state1.rubAnimActive || state1.draggingBody !== null);
@@ -1471,7 +1460,6 @@
     }
   }
 
-  // Simulación física animada del acercamiento, frotamiento en contacto y retorno al pulsar los botones
   function startButtonRubAnimation(dir) {
     if (state1.rubAnimActive) return;
     if (dir === 1 && !(state1.nA < 8 && state1.nB > -8)) return;
@@ -1563,7 +1551,6 @@
     requestAnimationFrame(step);
   }
 
-  // Controles Modo 1: Fricción
   document.getElementById("btn-rub-ab").addEventListener("click", () => {
     startButtonRubAnimation(1);
   });
@@ -1586,7 +1573,6 @@
     updateTab1UI();
   });
 
-  // Arrastre interactivo bidireccional para frotar A contra B o B contra A
   function startDrag1(cx, cy) {
     if (state1.proc !== "friccion" || state1.rubAnimActive) return;
     const rect = canvas1.getBoundingClientRect();
@@ -1670,7 +1656,6 @@
   }, { passive: true });
   window.addEventListener("touchend", endDrag1);
 
-  // Controles Modo 2: Contacto
   document.getElementById("btn-prep-contact").addEventListener("click", () => {
     state1.nA = -6;
     state1.nB = 0;
@@ -1692,7 +1677,6 @@
     updateTab1UI();
   });
 
-  // Controles Modo 3: Inducción y Polarización
   const sliderIndDist = document.getElementById("slider-ind-dist");
   sliderIndDist.addEventListener("input", () => {
     state1.indProximity = parseInt(sliderIndDist.value, 10);
@@ -1716,7 +1700,6 @@
       state1.groundedB = true;
       state1.nB = computeInducedChargeOnB();
     } else {
-      // Desconectar tierra: la carga inducida queda atrapada en B
       state1.groundedB = false;
     }
     updateTab1UI();
@@ -1787,7 +1770,7 @@
     const rStr = state2.r_m.toFixed(2);
 
     document.getElementById("notebook-sub").innerHTML =
-      `2. Sustitución en unidades SI:<br>|F| = (8,99&times;10<sup>9</sup> &middot; ${absQ1.replace(".", ",")}&times;10<sup>&minus;6</sup> &middot; ${absQ2.replace(".", ",")}&times;10<sup>&minus;6</sup>) / (${rStr.replace(".", ",")})<sup>2</sup> = <strong>${F.toFixed(2).replace(".", ",")} Newton</strong>`;
+      `2. Sustitución en unidades SI:<br><em>F</em> = (8,99&times;10<sup>9</sup> &middot; ${absQ1.replace(".", ",")}&times;10<sup>&minus;6</sup> &middot; ${absQ2.replace(".", ",")}&times;10<sup>&minus;6</sup>) / (${rStr.replace(".", ",")})<sup>2</sup> = <strong>${F.toFixed(2).replace(".", ",")} Newton</strong>`;
 
     document.getElementById("calc-seq").innerHTML =
       `( 8.99 EXP 9 &times; ${absQ1} EXP -6 &times; ${absQ2} EXP -6 ) &divide; ${rStr} x<sup>2</sup> =`;
@@ -1966,7 +1949,7 @@
     ctxG2.fillStyle = textCol;
     ctxG2.font = "italic bold 13px 'Segoe UI', sans-serif";
     ctxG2.textAlign = "center";
-    ctxG2.fillText("F", padL - 22, padT + 10);
+    ctxG2.fillText("F", padL - 20, padT + 10);
     ctxG2.fillText("r", padL + plotW + 10, padT + plotH + 4);
 
     const q1 = Math.abs(state2.q1_uC) * 1e-6;
@@ -2144,7 +2127,7 @@
         "Se cuadruplica."
       ],
       correct: 1,
-      explanation: "La Ley de Coulomb establece que |F| es inversamente proporcional al cuadrado de la distancia (1/r²). Al duplicar r (factor 2), el denominador crece por 2² = 4, por lo que la fuerza pasa de 5,40 Newton a 1,35 Newton."
+      explanation: "La Ley de Coulomb establece que F es inversamente proporcional al cuadrado de la distancia (1/r²). Al duplicar r (factor 2), el denominador crece por 2² = 4, por lo que la fuerza pasa de 5,40 Newton a 1,35 Newton."
     },
     {
       q: "2. Si q₁ = +8,0 microCoulomb y q₂ = −2,0 microCoulomb, compara los vectores fuerza dibujados sobre cada partícula. ¿Qué relación cumplen sus módulos?",
@@ -2154,7 +2137,7 @@
         "Ambas fuerzas tienen exactamente el mismo módulo y sentidos opuestos."
       ],
       correct: 2,
-      explanation: "La interacción electrostática es mutua y cumple la Tercera Ley de Newton: |F₁₂| = |F₂₁| = k·|q₁|·|q₂|/r². El producto |q₁|·|q₂| es idéntico para ambas cargas."
+      explanation: "La interacción electrostática es mutua y cumple la Tercera Ley de Newton: F₁₂ = F₂₁ = k·|q₁|·|q₂|/r². El producto |q₁|·|q₂| es idéntico para ambas cargas."
     },
     {
       q: "3. Manteniendo constante la distancia r = 0,30 metro, si duplicamos el valor de q₁ (de +4,0 a +8,0 microCoulomb) sin cambiar q₂, ¿qué sucede con la fuerza?",
@@ -2167,7 +2150,7 @@
       explanation: "El módulo de la fuerza eléctrica es directamente proporcional al producto |q₁|·|q₂|. Al duplicar una sola de las cargas manteniendo fija la otra y la distancia, la fuerza se duplica."
     },
     {
-      q: "4. Observa la gráfica |F| en función de r al arrastrar una carga hacia la otra (r → 0,10 metro). ¿Qué forma tiene la curva?",
+      q: "4. Observa la gráfica de F en función de r (F = f(r)) al arrastrar una carga hacia la otra (r → 0,10 metro). ¿Qué forma tiene la curva?",
       options: [
         "Una recta decreciente con pendiente constante.",
         "Una curva hiperbólica (1/r²) que crece muy rápidamente a distancias pequeñas.",
@@ -2217,7 +2200,7 @@
         "5,40 Newton (repulsiva)"
       ],
       correct: 0,
-      explanation: "|F| = (8,99 × 10⁹ × 3,0 × 10⁻⁶ × 5,0 × 10⁻⁶) / (0,50)² = 0,13485 / 0,25 ≈ 0,54 Newton. Como ambas cargas son positivas, la fuerza es repulsiva."
+      explanation: "F = (8,99 × 10⁹ × 3,0 × 10⁻⁶ × 5,0 × 10⁻⁶) / (0,50)² = 0,13485 / 0,25 ≈ 0,54 Newton. Como ambas cargas son positivas, la fuerza es repulsiva."
     },
     {
       q: "5. Dos cargas puntuales en el vacío se atraen con una fuerza de módulo 1,80 Newton cuando están separadas cierta distancia d. Si ambas cargas se triplican y la distancia se triplica (3d), ¿cuál será el nuevo módulo de la fuerza?",
