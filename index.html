@@ -1090,11 +1090,10 @@
 
   // ==================== CONFIGURACIÓN HABILIDAD evaluacion-simulador ====================
   const EVAL_CONFIG = {
-    endpointUrl: "", // Pegar aquí URL de Web App (Google Apps Script) cuando se conecte planilla
+    endpointUrl: "https://script.google.com/macros/s/AKfycbxpLpR9Y9PgJYWMEYp6AX1qQrxfaB3UvlvbiheDJf3nRC9eA7Qxa61DDUK7Nb1ChKeR/exec",
     secretSalt: "IPOLL-EMS-COULOMB-2026",
     maxScore: 10
   };
-
   const urlParams = new URLSearchParams(window.location.search);
   const evalTaskId = (urlParams.get("tarea") || "").trim();
   const evalGroupId = (urlParams.get("grupo") || "General").trim();
